@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The GTH Program — Geotopological Hydrodynamics</title>
+<meta name="description" content="Geotopological Hydrodynamics: a superfluid-vacuum effective field theory for galactic dynamics. The theory, the papers, and a one-command reproducible audit suite.">
+<style>
+  :root{
+    --bg:#04090c; --bg2:#071318; --panel:#0a1a20; --panel2:#0d222a;
+    --cyan:#22d3ee; --teal:#2dd4bf; --ink:#e6f6f8; --dim:#9fc3cb; --faint:#5f8891;
+    --line:rgba(34,211,238,.22); --gold:#fbbf24;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55;overflow-x:hidden}
+  a{color:var(--cyan)}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+  #flow{position:fixed;inset:0;z-index:0;opacity:.55}
+  .veil{position:fixed;inset:0;z-index:1;background:radial-gradient(1100px 600px at 50% -5%,rgba(34,211,238,.13),transparent 60%),linear-gradient(180deg,rgba(4,9,12,.25),rgba(4,9,12,.88) 78%);pointer-events:none}
+  main{position:relative;z-index:2;max-width:1060px;margin:0 auto;padding:0 20px 90px}
+  header{padding:64px 0 8px;text-align:center}
+  .dude{width:148px;height:148px;border-radius:50%;object-fit:cover;border:2px solid var(--line);box-shadow:0 0 44px rgba(34,211,238,.35);background:var(--panel)}
+  .kicker{letter-spacing:.34em;font-size:12px;color:var(--teal);text-transform:uppercase;margin-top:26px}
+  h1{font-size:clamp(42px,8.5vw,84px);line-height:1.02;font-weight:800;letter-spacing:.01em;margin:10px 0 6px;background:linear-gradient(92deg,#a5f3fc,#22d3ee 45%,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:clamp(17px,2.6vw,23px);color:var(--ink);font-weight:600}
+  .byline{color:var(--dim);margin-top:8px;font-size:15px}
+  .byline b{color:var(--ink)}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:30px 0 6px}
+  .btn{display:inline-block;padding:13px 24px;border-radius:999px;border:1px solid var(--line);background:rgba(13,34,42,.85);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;transition:transform .15s ease,box-shadow .15s ease}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(34,211,238,.25)}
+  .btn.primary{background:linear-gradient(92deg,#0e7490,#0d9488);border-color:transparent;color:#ecfeff}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:38px 0 8px}
+  .stat{background:rgba(10,26,32,.88);border:1px solid var(--line);border-radius:16px;padding:18px 16px;text-align:center}
+  .stat .n{font-size:27px;font-weight:800;color:var(--cyan)}
+  .stat .l{font-size:12.5px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+  section{margin-top:58px}
+  h2{font-size:clamp(25px,4vw,34px);font-weight:800;margin-bottom:6px}
+  h2 .no{color:var(--teal);font-size:.62em;letter-spacing:.2em;vertical-align:.32em;margin-right:10px}
+  .lede{color:var(--dim);max-width:760px}
+  .panel{background:rgba(10,26,32,.9);border:1px solid var(--line);border-radius:20px;padding:26px;margin-top:18px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:18px}
+  .card{background:rgba(10,26,32,.92);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:10px}
+  .card h3{font-size:18px;line-height:1.35}
+  .card p{color:var(--dim);font-size:14.5px;flex:1}
+  .doi{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;color:var(--teal);word-break:break-all}
+  .tag{align-self:flex-start;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#04222b;background:linear-gradient(92deg,var(--cyan),var(--teal));padding:4px 10px;border-radius:999px;font-weight:800}
+  /* audit console */
+  .console{background:#020607;border:1px solid rgba(45,212,191,.35);border-radius:16px;padding:20px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.75;min-height:308px;white-space:pre-wrap;word-break:break-word}
+  .console .cmd{color:#a5f3fc}.console .pass{color:#34d399;font-weight:700}.console .dimc{color:#5f8891}
+  .console .caret{display:inline-block;width:9px;height:17px;background:var(--teal);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .runrow{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .note{color:var(--faint);font-size:13px}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:#0d222a;border:1px solid var(--line);border-radius:7px;padding:2px 7px;font-size:.92em;color:#a5f3fc}
+  /* screening */
+  .barwrap{margin-top:10px}
+  .barlabel{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin:14px 0 5px;gap:10px;flex-wrap:wrap}
+  .bar{height:20px;border-radius:8px;background:#0d222a;border:1px solid var(--line);overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;border-radius:8px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+  .bar.bound>i{background:linear-gradient(90deg,#b45309,var(--gold))}
+  .bar.gth>i{background:linear-gradient(90deg,#0e7490,var(--cyan))}
+  .big{font-size:clamp(26px,5vw,40px);font-weight:800;color:var(--cyan)}
+  /* slider lab */
+  .lab{display:grid;grid-template-columns:1fr;gap:8px}
+  @media(min-width:820px){.lab{grid-template-columns:1.5fr 1fr}}
+  canvas#plot{width:100%;height:300px;background:#020607;border:1px solid rgba(45,212,191,.3);border-radius:14px;touch-action:none}
+  .readout{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;line-height:2;color:var(--dim)}
+  .readout b{color:var(--ink)}
+  input[type=range]{width:100%;accent-color:var(--cyan);height:34px;cursor:pointer}
+  .kill{border-color:rgba(251,191,36,.4)}
+  .kill h3{color:var(--gold)}
+  footer{margin-top:70px;border-top:1px solid var(--line);padding-top:26px;color:var(--faint);font-size:13.5px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="flow" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<main>
+  <header>
+    <img class="dude" src="dude.png" alt="Electronic Math mascot — the cyan shades dude" width="148" height="148">
+    <div class="kicker">Quanum Systems presents</div>
+    <h1>THE GTH PROGRAM</h1>
+    <div class="sub">Geotopological Hydrodynamics</div>
+    <p class="byline">A superfluid-vacuum effective field theory of galactic dynamics — by <b>T. Abram</b> · Electronic Math</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit">Run the audit suite</a>
+      <a class="btn" href="https://doi.org/10.5281/zenodo.24959053">Read the monograph</a>
+      <a class="btn" href="https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit/releases/tag/gth5000">The gth5000 release</a>
+    </div>
+    <div class="stats" role="list">
+      <div class="stat" role="listitem"><div class="n">107</div><div class="l">Pages — gth5000 monograph</div></div>
+      <div class="stat" role="listitem"><div class="n">175</div><div class="l">SPARC galaxies audited</div></div>
+      <div class="stat" role="listitem"><div class="n">5 / 5</div><div class="l">Audits pass, one command</div></div>
+      <div class="stat" role="listitem"><div class="n">2</div><div class="l">Pre-registered falsifiers live</div></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="theory-h">
+    <h2 id="theory-h"><span class="no">01</span>The theory</h2>
+    <p class="lede">The vacuum is a 5D bosonic supersolid — a Lifshitz–Brazovskii viscoelastic medium. Its phonons mediate a ghost-free dilogarithm QUMOND force law; its defects and circulation carry the rest. Galactic rotation, lensing, and gravitational-wave transparency come out of one constitutive structure, stated as an effective field theory with every input owned and every claim tiered.</p>
+    <div class="panel">
+      <p><strong>The honest shape.</strong> Structure derives; scales are owned constitutive inputs with registered kill conditions. One door stands openly fenced: the supersolid phase-lock needs the interaction chemical potential to be exactly zero, and the equilibrium constraints were computed in December 2026 to <em>underdetermine</em> it — they return a two-parameter family of stable equilibria, not a value. The lock is neither claimed nor abandoned. It waits on an independent determination of the couplings, and this page will say so until the day it doesn't.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="lab-h">
+    <h2 id="lab-h"><span class="no">02</span>Touch the interpolation</h2>
+    <p class="lede">The force law crosses over at one acceleration scale. Drag the slider — or use your arrow keys — and watch the boost factor run from the Newtonian regime down into the deep-MOND regime. The audit suite verifies the exact dilogarithm action behind this crossover: its field-map slope stays between 1 and 2, everywhere — strict ellipticity, proven, not fitted.</p>
+    <div class="panel lab">
+      <div>
+        <canvas id="plot" width="640" height="300" aria-label="Plot of the QUMOND boost factor against observed acceleration"></canvas>
+        <label for="gslider" style="display:block;margin-top:12px;color:var(--dim);font-size:14px">Observed acceleration, in units of the crossover scale</label>
+        <input type="range" id="gslider" min="-300" max="200" value="-100" step="1" aria-describedby="readout">
+      </div>
+      <div class="readout" id="readout" aria-live="polite">
+        <div>g<sub>obs</sub> / a<sub>0</sub> = <b id="r-x">0.100</b></div>
+        <div>boost ν = <b id="r-nu">3.70</b></div>
+        <div>true field g / a<sub>0</sub> = <b id="r-g">0.370</b></div>
+        <div>regime = <b id="r-reg">deep-MOND</b></div>
+        <div style="margin-top:10px;color:var(--faint);font-size:12.5px;line-height:1.6">Bounds proven in Audit 1:<br>1 ≤ slope ≤ 2, globally.<br>Newtonian above, deep-MOND below.</div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="screen-h">
+    <h2 id="screen-h"><span class="no">03</span>The Saturn test</h2>
+    <p class="lede">A modified-gravity theory must hide itself in the Solar System. Cassini tracking bounds any extra pull at Saturn to one part in a hundred thousand. Here is where this theory lands, on a log scale:</p>
+    <div class="panel">
+      <div class="barwrap">
+        <div class="barlabel"><span>Cassini bound — the most nature allows</span><span>Δg/g = 10<sup>−5</sup></span></div>
+        <div class="bar bound"><i id="bar-bound"></i></div>
+        <div class="barlabel"><span>GTH prediction at Saturn</span><span>Δg/g = 10<sup>−323.8</sup></span></div>
+        <div class="bar gth"><i id="bar-gth"></i></div>
+      </div>
+      <p style="margin-top:18px"><span class="big">318 orders of magnitude</span><br><span style="color:var(--dim)">of screening margin. The bar above is drawn to the true log scale — the prediction's bar is a sliver, and even that sliver is generous.</span></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="audit-h">
+    <h2 id="audit-h"><span class="no">04</span>Run it yourself</h2>
+    <p class="lede">Nothing here asks to be believed. The audit suite is one command, and it re-derives every load-bearing number in public:</p>
+    <div class="panel">
+      <div class="console" id="console" aria-label="Simulated audit run output"><span class="dimc">Press RUN and watch the five audits execute. Then run the real thing — the code is open.</span></div>
+      <div class="runrow">
+        <button class="btn primary" id="runbtn" type="button">▶ Run the audits</button>
+        <span class="note">Real thing: <code>pip install numpy scipy sympy</code> then <code>python3 run_all_audits.py</code> from the <a href="https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit">audit repository</a>.</span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="papers-h">
+    <h2 id="papers-h"><span class="no">05</span>The record</h2>
+    <p class="lede">Every version is a release. The monograph lives on one Zenodo record, version over version; the papers stand on their own; the code ties them together.</p>
+    <div class="cards">
+      <article class="card">
+        <span class="tag">Monograph · v gth5000</span>
+        <h3>Geotopological Hydrodynamics</h3>
+        <p>The full theory, 107 pages — the reconstructed LaTeX edition, textually verified against the printed gth5000. One record, every version, back to the first.</p>
+        <a class="doi" href="https://doi.org/10.5281/zenodo.24959053">doi.org/10.5281/zenodo.24959053</a>
+        <a class="doi" href="https://doi.org/10.5281/zenodo.18103329">all versions: doi.org/10.5281/zenodo.18103329</a>
+      </article>
+      <article class="card">
+        <span class="tag">Paper 1</span>
+        <h3>A Ghost-Free Dilogarithm QUMOND and Biharmonic Viscoelastic EFT for Galactic Dynamics</h3>
+        <p>SPARC 175, fast-bar retention, and pre-registered Euclid/Rubin lensing tests — a 7.14σ paired lensing ratio and a 5.87σ differential BTFR test, registered before the data arrives.</p>
+        <a class="doi" href="https://doi.org/10.5281/zenodo.24958874">doi.org/10.5281/zenodo.24958874</a>
+      </article>
+      <article class="card">
+        <span class="tag">Paper 2</span>
+        <h3>Cubic Brazovskii Necessity, Onsager–Feynman Circulation Viscosity, and Self-Auditing Closure</h3>
+        <p>The supersolid microphysics: why the cubic term is forced, what the circulation identity does and does not prove — tiers stated on the page, not in the fine print.</p>
+        <a class="doi" href="https://doi.org/10.5281/zenodo.24958941">doi.org/10.5281/zenodo.24958941</a>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="kill-h">
+    <h2 id="kill-h"><span class="no">06</span>The kill ledger</h2>
+    <div class="panel kill">
+      <h3 style="font-size:20px;margin-bottom:8px">Find the error. It's logged permanently.</h3>
+      <p style="color:var(--dim);max-width:760px">All absolute scales in this theory are explicitly owned constitutive inputs with registered kill conditions. If you find a mathematical error, a stability violation, or an empirical contradiction in any module, open an issue with a minimal reproducible script. Verified kills are entered in the public ledger — permanently, with credit. Two falsifiers are already registered against 2026–2030 data. The theory intends to be tested, not admired.</p>
+      <div class="cta" style="justify-content:flex-start;margin-top:18px">
+        <a class="btn" href="https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit/issues">Open an issue</a>
+        <a class="btn" href="https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit">The audit repository</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 T. Abram · Quanum Systems, Grand Blanc, Michigan</span>
+    <span>Electronic Math · <a href="https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit/releases/tag/gth5000">gth5000 release</a> · Contact: tabram2000@proton.me</span>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- flow field background ---------- */
+  var fc = document.getElementById("flow"), fx = fc.getContext("2d");
+  var W, H, parts = [];
+  function sizeFlow(){
+    W = fc.width = window.innerWidth; H = fc.height = window.innerHeight;
+    parts = [];
+    var n = Math.min(110, Math.floor(W*H/16000));
+    for (var i=0;i<n;i++) parts.push({x:Math.random()*W, y:Math.random()*H, life:40+Math.random()*80});
+  }
+  function field(x, y, t){
+    var a = Math.sin(x*0.0016 + t*0.00022) + Math.cos(y*0.0021 - t*0.00017) + Math.sin((x+y)*0.0007 + t*0.0001);
+    return a * Math.PI * 0.66;
+  }
+  function stepFlow(t){
+    fx.fillStyle = "rgba(4,9,12,0.16)"; fx.fillRect(0,0,W,H);
+    fx.strokeStyle = "rgba(34,211,238,0.5)"; fx.lineWidth = 1.1; fx.beginPath();
+    for (var i=0;i<parts.length;i++){
+      var p = parts[i], a = field(p.x, p.y, t);
+      var nx = p.x + Math.cos(a)*1.6, ny = p.y + Math.sin(a)*1.6;
+      fx.moveTo(p.x, p.y); fx.lineTo(nx, ny);
+      p.x = nx; p.y = ny; p.life--;
+      if (p.life<=0 || p.x<0 || p.x>W || p.y<0 || p.y>H){ p.x = Math.random()*W; p.y = Math.random()*H; p.life = 40+Math.random()*80; }
+    }
+    fx.stroke();
+    if (!document.hidden) requestAnimationFrame(stepFlow);
+  }
+  sizeFlow(); window.addEventListener("resize", sizeFlow);
+  if (reduced){ fx.fillStyle="#04090c"; fx.fillRect(0,0,W,H); }
+  else requestAnimationFrame(stepFlow);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden && !reduced) requestAnimationFrame(stepFlow); });
+
+  /* ---------- interpolation lab ---------- */
+  function nu(y){ return 0.5 + Math.sqrt(0.25 + 1/y); }
+  var plot = document.getElementById("plot"), px = plot.getContext("2d");
+  var slider = document.getElementById("gslider");
+  var rx = document.getElementById("r-x"), rnu = document.getElementById("r-nu"),
+      rg = document.getElementById("r-g"), rreg = document.getElementById("r-reg");
+  var X0 = -3, X1 = 2, Y0 = 0, Y1 = 1.55; // log10 ranges: x: g_obs/a0, y: nu
+  function mapX(lx){ return 46 + (lx - X0)/(X1 - X0) * (plot.width - 62); }
+  function mapY(ly){ return plot.height - 34 - (ly - Y0)/(Y1 - Y0) * (plot.height - 54); }
+  function drawPlot(cur){
+    var w = plot.width, h = plot.height;
+    px.clearRect(0,0,w,h);
+    px.strokeStyle = "rgba(95,136,145,0.35)"; px.fillStyle = "#5f8891"; px.font = "11px ui-monospace, monospace"; px.lineWidth = 1;
+    for (var gx = X0; gx <= X1; gx++){ var X = mapX(gx); px.beginPath(); px.moveTo(X, 10); px.lineTo(X, h-34); px.stroke(); px.fillText("10^"+gx, X-10, h-18); }
+    for (var gy = 0; gy <= 1.5; gy += 0.5){ var Y = mapY(gy); px.beginPath(); px.moveTo(46, Y); px.lineTo(w-16, Y); px.stroke(); px.fillText((Math.pow(10,gy)).toFixed(gy%1?1:0), 8, Y+4); }
+    px.strokeStyle = "#22d3ee"; px.lineWidth = 2.4; px.beginPath();
+    for (var i = 0; i <= 220; i++){
+      var lx = X0 + (X1 - X0) * i/220, y = Math.pow(10, lx), ly = Math.log10(nu(y));
+      var Xp = mapX(lx), Yp = mapY(ly);
+      if (i === 0) px.moveTo(Xp, Yp); else px.lineTo(Xp, Yp);
+    }
+    px.stroke();
+    var cy = Math.pow(10, cur), cv = nu(cy);
+    var cxp = mapX(cur), cyp = mapY(Math.log10(cv));
+    px.strokeStyle = "rgba(251,191,36,0.65)"; px.lineWidth = 1; px.setLineDash([4,4]);
+    px.beginPath(); px.moveTo(cxp, 10); px.lineTo(cxp, h-34); px.stroke(); px.setLineDash([]);
+    px.fillStyle = "#fbbf24"; px.beginPath(); px.arc(cxp, cyp, 5.5, 0, 7); px.fill();
+    px.fillStyle = "#9fc3cb"; px.fillText("boost ν", w-86, 24); px.fillText("g_obs / a0 →", w-104, h-18);
+  }
+  function updateLab(){
+    var lx = slider.value/100, y = Math.pow(10, lx), v = nu(y);
+    rx.textContent = y < 0.095 ? y.toFixed(3) : y.toFixed(2);
+    rnu.textContent = v.toFixed(2);
+    rg.textContent = (v*y < 0.095 ? (v*y).toFixed(3) : (v*y).toFixed(2));
+    rreg.textContent = y > 8 ? "Newtonian" : (y < 0.12 ? "deep-MOND" : "crossover");
+    drawPlot(lx);
+  }
+  slider.addEventListener("input", updateLab);
+  updateLab();
+
+  /* ---------- Saturn bars ---------- */
+  function setBars(){
+    document.getElementById("bar-bound").style.width = "98.5%";
+    document.getElementById("bar-gth").style.width = "1.9%";
+  }
+  if ("IntersectionObserver" in window && !reduced){
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ setBars(); io.disconnect(); } }); }, {threshold: 0.35});
+    io.observe(document.getElementById("bar-bound"));
+  } else setBars();
+
+  /* ---------- audit console ---------- */
+  var lines = [
+    ["cmd", "$ python3 run_all_audits.py"],
+    ["", ""],
+    ["", "AUDIT 1 — Closed-Form Dilogarithm QUMOND Action"],
+    ["", "  Q(s²) vs numerical quadrature: agreement < 1e-13 · strict ellipticity 1 ≤ slope ≤ 2 · Saturn screening Δg/g = 10^-323.8"],
+    ["pass", "  PASS"],
+    ["", "AUDIT 2 — Derived Galactic Dynamics & GW Transparency"],
+    ["", "  bar retention 3.93e13 Gyr · LMC friction ratio 2.91e-13 · GW loss peak 12.44 Hz, τ = 1.99e-22 at 100 Mpc"],
+    ["pass", "  PASS"],
+    ["", "AUDIT 3 — Cubic Brazovskii Necessity & Circulation Equivalence"],
+    ["", "  w > 0 forced · μ_int UNDERDETERMINED — two-parameter family of stable equilibria · phase-lock fenced, undischarged · clock identity [CONSISTENCY]"],
+    ["pass", "  PASS"],
+    ["", "AUDIT 4 — Exhaustive Gate-1 Exclusions"],
+    ["", "  chiral phase-winding: killed · bulk periodic driving: killed"],
+    ["pass", "  PASS"],
+    ["", "AUDIT 5 — Pre-Registered 2026–2030 Falsifiers"],
+    ["", "  Euclid/Rubin paired lensing 7.14σ · ALMA+JWST differential BTFR 5.87σ — registered before the data"],
+    ["pass", "  PASS"],
+    ["", ""],
+    ["pass", "ALL AUDITS PASSED — exit 0"]
+  ];
+  var con = document.getElementById("console"), btn = document.getElementById("runbtn"), running = false;
+  btn.addEventListener("click", function(){
+    if (running) return; running = true; btn.disabled = true; btn.textContent = "Running…";
+    con.innerHTML = "";
+    var li = 0;
+    function nextLine(){
+      if (li >= lines.length){
+        var c = document.createElement("span"); c.className = "caret"; con.appendChild(c);
+        btn.disabled = false; btn.textContent = "▶ Run them again"; running = false; return;
+      }
+      var cls = lines[li][0], txt = lines[li][1]; li++;
+      var span = document.createElement("span"); if (cls) span.className = cls; con.appendChild(span);
+      con.appendChild(document.createTextNode("\n"));
+      if (reduced){ span.textContent = txt; nextLine(); return; }
+      var ci = 0;
+      (function type(){
+        if (ci <= txt.length){ span.textContent = txt.slice(0, ci); ci++; setTimeout(type, txt.length > 90 ? 4 : 11); }
+        else setTimeout(nextLine, 130);
+      })();
+    }
+    nextLine();
+  });
+})();
+</script>
+</body>
+</html>
