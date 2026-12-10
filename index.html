@@ -27,6 +27,30 @@
   .byline{color:var(--dim);margin-top:8px;font-size:15px}
   .byline b{color:var(--ink)}
   .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:30px 0 6px}
+  /* the three documents themselves, framed and hung beside the buttons */
+  .frames{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin:30px auto 4px;max-width:880px}
+  .frame{display:block;width:200px;text-decoration:none;transform-origin:50% -26px;animation:frameIn 2s cubic-bezier(.22,.9,.28,1) both}
+  .frame:nth-child(2){animation-delay:.22s}
+  .frame:nth-child(3){animation-delay:.44s}
+  .framein{display:block;background:linear-gradient(160deg,#12303a,#08161c);border:1px solid rgba(251,191,36,.45);border-radius:8px;padding:10px 10px 12px;box-shadow:0 24px 44px rgba(0,0,0,.55),0 0 30px rgba(34,211,238,.14);animation:sway 7s ease-in-out infinite alternate}
+  .frame:nth-child(2) .framein{animation-duration:8.2s;animation-delay:.9s}
+  .frame:nth-child(3) .framein{animation-duration:7.6s;animation-delay:1.7s}
+  .frame img{display:block;width:100%;height:auto;border-radius:3px;background:#fff}
+  .frame figcaption{margin-top:9px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);text-align:center;font-weight:700;line-height:1.5}
+  .frame figcaption span{display:block;color:var(--dim);letter-spacing:.04em;text-transform:none;font-weight:600;font-size:12.5px}
+  .frame:hover .framein,.frame:focus-visible .framein{animation-duration:2.6s;box-shadow:0 24px 44px rgba(0,0,0,.55),0 0 44px rgba(34,211,238,.35)}
+  @keyframes frameIn{
+    0%{opacity:0;transform:perspective(900px) rotateZ(-13deg) rotateX(26deg) translateY(-54px)}
+    30%{opacity:1;transform:perspective(900px) rotateZ(8deg) rotateX(-10deg) translateY(10px)}
+    52%{transform:perspective(900px) rotateZ(-5.5deg) rotateX(6deg) translateY(-6px)}
+    72%{transform:perspective(900px) rotateZ(3deg) rotateX(-3deg) translateY(3px)}
+    100%{opacity:1;transform:perspective(900px) rotateZ(0deg) rotateX(0deg) translateY(0)}
+  }
+  @keyframes sway{
+    from{transform:rotateZ(-1.7deg) rotateX(1.2deg)}
+    to{transform:rotateZ(1.7deg) rotateX(-1.2deg)}
+  }
+  @media(max-width:560px){.frame{width:158px}}
   .btn{display:inline-block;padding:13px 24px;border-radius:999px;border:1px solid var(--line);background:rgba(13,34,42,.85);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;transition:transform .15s ease,box-shadow .15s ease}
   .btn:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(34,211,238,.25)}
   .btn.primary{background:linear-gradient(92deg,#0e7490,#0d9488);border-color:transparent;color:#ecfeff}
@@ -47,9 +71,9 @@
   .cards .card:nth-child(2).swing{animation-delay:.18s}
   .cards .card:nth-child(3).swing{animation-delay:.36s}
   @keyframes swingIn{
-    0%{opacity:0;transform:perspective(950px) rotateX(42deg) rotateZ(-7deg) translateY(-38px)}
-    32%{opacity:1;transform:perspective(950px) rotateX(-16deg) rotateZ(3.6deg) translateY(7px)}
-    54%{transform:perspective(950px) rotateX(9deg) rotateZ(-2.1deg) translateY(-4px)}
+    0%{opacity:0;transform:perspective(950px) rotateX(48deg) rotateZ(-11deg) translateY(-44px)}
+    32%{opacity:1;transform:perspective(950px) rotateX(-19deg) rotateZ(5.5deg) translateY(8px)}
+    54%{transform:perspective(950px) rotateX(11deg) rotateZ(-3.4deg) translateY(-5px)}
     74%{transform:perspective(950px) rotateX(-4.5deg) rotateZ(1deg) translateY(2px)}
     100%{opacity:1;transform:perspective(950px) rotateX(0deg) rotateZ(0deg) translateY(0)}
   }
@@ -113,6 +137,26 @@
       <a class="btn primary" href="https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit">Run the audit suite</a>
       <a class="btn" href="https://doi.org/10.5281/zenodo.25048212">Read the monograph</a>
       <a class="btn" href="https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit/releases/tag/gth5000-sealed-corrected">The current release</a>
+    </div>
+    <div class="frames">
+      <a class="frame" href="https://doi.org/10.5281/zenodo.25048212" aria-label="Read the monograph, Geotopological Hydrodynamics, on Zenodo">
+        <span class="framein">
+          <img src="cover-monograph.jpg" alt="First page of the monograph, Geotopological Hydrodynamics" width="200" loading="lazy">
+          <figcaption>The full theory<span>Geotopological Hydrodynamics — the monograph</span></figcaption>
+        </span>
+      </a>
+      <a class="frame" href="https://doi.org/10.5281/zenodo.25040960" aria-label="Read Paper 1 on Zenodo">
+        <span class="framein">
+          <img src="cover-paper1.jpg" alt="First page of Paper 1, the astrophysical wedge" width="200" loading="lazy">
+          <figcaption>Paper 1<span>Galactic dynamics and lensing</span></figcaption>
+        </span>
+      </a>
+      <a class="frame" href="https://doi.org/10.5281/zenodo.25036327" aria-label="Read Paper 2 on Zenodo">
+        <span class="framein">
+          <img src="cover-paper2.jpg" alt="First page of Paper 2, the supersolid microphysics" width="200" loading="lazy">
+          <figcaption>Paper 2<span>Supersolid microphysics</span></figcaption>
+        </span>
+      </a>
     </div>
     <div class="stats" role="list">
       <div class="stat" role="listitem"><div class="n">104</div><div class="l">Pages — gth5000 monograph, sealed corrected</div></div>
