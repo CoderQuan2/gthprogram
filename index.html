@@ -119,11 +119,24 @@
   .kill{border-color:rgba(251,191,36,.4)}
   .kill h3{color:var(--gold)}
   footer{margin-top:70px;border-top:1px solid var(--line);padding-top:26px;color:var(--faint);font-size:13.5px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
-  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.cards .card{opacity:1}}
+  body.calm *{animation:none!important;transition:none!important}
+  body.calm .cards .card{opacity:1}
+  #calmbtn{position:fixed;right:14px;bottom:14px;z-index:50;padding:10px 16px;border-radius:999px;border:1px solid rgba(45,212,191,.5);background:rgba(7,19,24,.92);color:var(--teal);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  /* resonance — the field remembers being stirred */
+  .resonance{max-width:640px;margin:26px auto 0;text-align:center}
+  .resbar{height:12px;border-radius:7px;background:#0d222a;border:1px solid var(--line);overflow:hidden}
+  .resbar>i{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,#0e7490,var(--cyan),var(--gold));transition:width .3s ease}
+  .reslabel{font-size:12.5px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-top:7px}
+  .reslabel b{color:var(--gold);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  .fieldnote{margin:16px auto 0;max-width:640px;background:rgba(10,26,32,.92);border:1px solid rgba(251,191,36,.35);border-radius:16px;padding:16px 20px;font-size:15.5px;line-height:1.6;color:var(--ink);min-height:86px}
+  .fieldnote .fk{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:5px;font-weight:800}
+  .dude{cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  .dude.spin{transform:rotate(360deg) scale(1.07)}
 </style>
 <noscript><style>.cards .card{opacity:1}</style></noscript>
 </head>
 <body>
+<button id="calmbtn" type="button" aria-pressed="false">Calm the field</button>
 <canvas id="flow" aria-hidden="true"></canvas>
 <div class="veil" aria-hidden="true"></div>
 <main>
@@ -158,6 +171,11 @@
         </span>
       </a>
     </div>
+    <div class="resonance" aria-live="polite">
+      <div class="resbar"><i id="resfill"></i></div>
+      <div class="reslabel">Field resonance <b id="resval">0%</b> · vortices spun <b id="vortval">0</b> — stir the background with a finger or the mouse</div>
+    </div>
+    <div class="fieldnote" id="fieldnote"><span class="fk">Field note</span><span id="fieldnotetext">The medium behind this page is live. Drag a finger across it — fast moves stir it hardest. Charge the resonance and the field will tell you things.</span></div>
     <div class="stats" role="list">
       <div class="stat" role="listitem"><div class="n">104</div><div class="l">Pages — gth5000 monograph, sealed corrected</div></div>
       <div class="stat" role="listitem"><div class="n">175</div><div class="l">SPARC galaxies audited</div></div>
@@ -184,6 +202,7 @@
         <button class="chip" type="button" data-y="0" aria-pressed="false">The crossover itself</button>
         <button class="chip" type="button" data-y="-1" aria-pressed="true">A galaxy's edge</button>
         <button class="chip" type="button" data-y="-2" aria-pressed="false">A faint dwarf galaxy</button>
+        <button class="chip" type="button" id="surprise">Surprise me</button>
       </div>
       <div class="trackwrap">
         <div class="track" id="track" role="slider" tabindex="0" aria-label="Observed acceleration, in units of the crossover scale, logarithmic" aria-valuemin="-2" aria-valuemax="2" aria-valuenow="-1" aria-valuetext="0.1 times the crossover scale">
@@ -287,7 +306,7 @@
 <script>
 (function(){
   "use strict";
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduced = false; // this page moves by design; the Calm button is the off switch
 
   /* ---------- flow field background — WebGL GPU shaders ----------
      The medium is the message: the vacuum flow behind this page is a real-time
@@ -337,6 +356,7 @@
       return a * Math.PI * 0.66;
     }
     function stepFlow(t){
+      if (!motionOn()){ if (!document.hidden) requestAnimationFrame(stepFlow); return; }
       fx.fillStyle = "rgba(4,9,12,0.16)"; fx.fillRect(0,0,W,H);
       fx.strokeStyle = "rgba(34,211,238,0.5)"; fx.lineWidth = 1.1; fx.beginPath();
       var fp = pointers.values().next().value;
@@ -369,7 +389,7 @@
       "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }",
       "float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);",
       "  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }",
-      "float fbm(vec2 p){ float v = 0.0, a = 0.5; for(int i=0;i<5;i++){ v += a*noise(p); p = p*2.03 + vec2(11.3, 7.7); a *= 0.55; } return v; }",
+      "float fbm(vec2 p){ float v = 0.0, a = 0.5; for(int i=0;i<6;i++){ v += a*noise(p); p = p*2.03 + vec2(11.3, 7.7); a *= 0.55; } return v; }",
       "void main(){",
       "  vec2 uv = (gl_FragCoord.xy*2.0 - u_res) / min(u_res.x, u_res.y);",
       "  float t = u_time * 0.06;",
@@ -419,7 +439,7 @@
     var is2 = (typeof WebGL2RenderingContext !== "undefined") && (gl instanceof WebGL2RenderingContext);
     var sm1x = 0, sm1y = 0, sm2x = 0, sm2y = 0, st1 = 0, st2 = 0;
     function sizeGL(){
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.9);
       fc.width = Math.floor(window.innerWidth * dpr); fc.height = Math.floor(window.innerHeight * dpr);
       gl.viewport(0, 0, fc.width, fc.height);
     }
@@ -427,6 +447,8 @@
     var t0 = performance.now();
     function frame(now){
       var t = (now - t0) / 1000;
+      if (!motionOn()){ if (!document.hidden) requestAnimationFrame(frame); return; }
+      var boost = (typeof fullUntil !== "undefined" && performance.now() < fullUntil) ? 1.7 : 1.0;
       var arr = Array.from(pointers.values()).sort(function(a, b){ return b.stir - a.stir; });
       for (var i = 0; i < arr.length; i++) arr[i].stir *= 0.93;
       var p1 = arr[0], p2 = arr[1];
@@ -437,9 +459,9 @@
       gl.uniform2f(uRes, fc.width, fc.height);
       gl.uniform1f(uTime, t);
       gl.uniform2f(uPtr, sm1x, sm1y);
-      gl.uniform1f(uStir, st1);
+      gl.uniform1f(uStir, st1 * boost);
       gl.uniform2f(uPtr2, sm2x, sm2y);
-      gl.uniform1f(uStir2, st2);
+      gl.uniform1f(uStir2, st2 * boost);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!document.hidden && !reduced) requestAnimationFrame(frame);
     }
@@ -516,7 +538,7 @@
   /* ---------- record cards: swing in when they land ---------- */
   var recCards = document.querySelectorAll(".cards .card");
   function swingAll(){ recCards.forEach(function(c){ c.classList.add("swing"); }); }
-  if ("IntersectionObserver" in window && !reduced){
+  if ("IntersectionObserver" in window){
     var cio = new IntersectionObserver(function(es){
       es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("swing"); cio.unobserve(e.target); } });
     }, {threshold: 0.18});
@@ -533,6 +555,64 @@
     var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ setBars(); io.disconnect(); } }); }, {threshold: 0.35});
     io.observe(document.getElementById("bar-bound"));
   } else setBars();
+
+  /* ---------- calm toggle ---------- */
+  var calmBtn = document.getElementById("calmbtn");
+  var calm = false;
+  calmBtn.addEventListener("click", function(){
+    calm = !calm;
+    document.body.classList.toggle("calm", calm);
+    calmBtn.textContent = calm ? "Stir the field" : "Calm the field";
+    calmBtn.setAttribute("aria-pressed", calm ? "true" : "false");
+  });
+  function motionOn(){ return !calm; }
+
+  /* ---------- resonance: stirring pays out in field notes ---------- */
+  var resFill = document.getElementById("resfill"), resVal = document.getElementById("resval"),
+      vortVal = document.getElementById("vortval"), noteText = document.getElementById("fieldnotetext");
+  var resonance = 0, vortices = 0, wasStrong = false, fullUntil = 0;
+  var notes = [
+    [0, "The medium behind this page is live. Drag a finger across it — fast moves stir it hardest. Charge the resonance and the field will tell you things."],
+    [25, "At Saturn, this theory's extra pull is 10 to the minus 323.8 — three hundred and eighteen orders of magnitude inside what Cassini allowed. The theory hides where it must."],
+    [50, "A star bar in a galaxy should have been braked away 13.9 billion years ago by the dark halo it supposedly swims in. In this theory it is still spinning. The bars are, in fact, still there."],
+    [75, "Two falsifiers are already registered against data arriving 2026 to 2030 — a paired lensing ratio at 7.14 sigma and a differential rotation test at 5.87 sigma. If the data says no, the theory dies. That is the deal."],
+    [100, "FULL RESONANCE. You are stirring the same medium the theory says fills everything — a 5D bosonic supersolid whose defects are matter and whose flow is gravity. The papers are framed above. The audits are one command. Go and try to kill it."]
+  ];
+  var noteShown = 0;
+  function feedResonance(amount){
+    resonance = Math.min(100, resonance + amount);
+    if (resonance >= 100) fullUntil = performance.now() + 10000;
+  }
+  window.addEventListener("pointerdown", function(){ feedResonance(4); }, {passive:true});
+  var dude = document.querySelector(".dude");
+  if (dude) dude.addEventListener("click", function(){
+    dude.classList.remove("spin"); void dude.offsetWidth; dude.classList.add("spin");
+    feedResonance(15); vortices++; vortVal.textContent = vortices;
+  });
+  document.getElementById("surprise").addEventListener("click", function(){
+    var target = -2 + Math.random() * 4, start = cur, t0 = performance.now();
+    (function anim(now){
+      var f = Math.min(1, (now - t0) / 650);
+      setExplorer(start + (target - start) * (1 - Math.pow(1 - f, 3)), false);
+      if (f < 1) requestAnimationFrame(anim);
+    })(t0);
+    feedResonance(6);
+  });
+  setInterval(function(){
+    if (!motionOn()) return;
+    var arr = Array.from(pointers.values());
+    var strong = 0;
+    for (var i = 0; i < arr.length; i++) strong = Math.max(strong, arr[i].stir);
+    if (strong > 1.15) feedResonance(strong * 0.55);
+    if (strong > 2.1 && !wasStrong){ vortices++; vortVal.textContent = vortices; }
+    wasStrong = strong > 2.1;
+    resonance = Math.max(0, resonance - 0.35);
+    resFill.style.width = resonance + "%";
+    resVal.textContent = Math.round(resonance) + "%";
+    for (var n = notes.length - 1; n >= 0; n--){
+      if (resonance >= notes[n][0]){ if (noteShown !== n){ noteShown = n; noteText.textContent = notes[n][1]; } break; }
+    }
+  }, 120);
 
   /* ---------- audit console ---------- */
   var lines = [
