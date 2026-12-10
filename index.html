@@ -26,8 +26,6 @@
   .sub{font-size:clamp(17px,2.6vw,23px);color:var(--ink);font-weight:600}
   .byline{color:var(--dim);margin-top:8px;font-size:15px}
   .byline b{color:var(--ink)}
-  .tierbadge{display:inline-block;margin-top:16px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;letter-spacing:.08em;color:var(--teal);border:1px solid rgba(45,212,191,.4);background:rgba(7,19,24,.85);border-radius:999px;padding:6px 14px}
-  .tierbadge b{color:var(--cyan)}
   .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:30px 0 6px}
   .btn{display:inline-block;padding:13px 24px;border-radius:999px;border:1px solid var(--line);background:rgba(13,34,42,.85);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;transition:transform .15s ease,box-shadow .15s ease}
   .btn:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(34,211,238,.25)}
@@ -43,6 +41,18 @@
   .panel{background:rgba(10,26,32,.9);border:1px solid var(--line);border-radius:20px;padding:26px;margin-top:18px}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:18px}
   .card{background:rgba(10,26,32,.92);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:10px}
+  /* record cards swing in like hung signs when they land on the page */
+  .cards .card{opacity:0;transform-origin:50% -22px;will-change:transform,opacity}
+  .cards .card.swing{animation:swingIn 1.6s cubic-bezier(.22,.9,.28,1) both}
+  .cards .card:nth-child(2).swing{animation-delay:.18s}
+  .cards .card:nth-child(3).swing{animation-delay:.36s}
+  @keyframes swingIn{
+    0%{opacity:0;transform:perspective(950px) rotateX(42deg) rotateZ(-7deg) translateY(-38px)}
+    32%{opacity:1;transform:perspective(950px) rotateX(-16deg) rotateZ(3.6deg) translateY(7px)}
+    54%{transform:perspective(950px) rotateX(9deg) rotateZ(-2.1deg) translateY(-4px)}
+    74%{transform:perspective(950px) rotateX(-4.5deg) rotateZ(1deg) translateY(2px)}
+    100%{opacity:1;transform:perspective(950px) rotateX(0deg) rotateZ(0deg) translateY(0)}
+  }
   .card h3{font-size:18px;line-height:1.35}
   .card p{color:var(--dim);font-size:14.5px;flex:1}
   .doi{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;color:var(--teal);word-break:break-all}
@@ -63,18 +73,31 @@
   .bar.bound>i{background:linear-gradient(90deg,#b45309,var(--gold))}
   .bar.gth>i{background:linear-gradient(90deg,#0e7490,var(--cyan))}
   .big{font-size:clamp(26px,5vw,40px);font-weight:800;color:var(--cyan)}
-  /* slider lab */
-  .lab{display:grid;grid-template-columns:1fr;gap:8px}
-  @media(min-width:820px){.lab{grid-template-columns:1.5fr 1fr}}
-  canvas#plot{width:100%;height:300px;background:#020607;border:1px solid rgba(45,212,191,.3);border-radius:14px;touch-action:none}
-  .readout{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;line-height:2;color:var(--dim)}
-  .readout b{color:var(--ink)}
-  input[type=range]{width:100%;accent-color:var(--cyan);height:34px;cursor:pointer}
+  /* crossover explorer */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .chip{padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(13,34,42,.85);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+  .chip[aria-pressed="true"]{background:linear-gradient(92deg,#0e7490,#0d9488);border-color:transparent;color:#ecfeff}
+  .trackwrap{margin:26px 4px 6px}
+  .track{position:relative;height:46px;border-radius:12px;border:1px solid rgba(45,212,191,.3);background:linear-gradient(90deg,#7c2d12 0%,#134e4a 46%,#164e63 54%,#0c2d3a 100%);cursor:pointer;touch-action:none}
+  .track .zone{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(230,246,248,.85);pointer-events:none;text-align:center;padding:0 4px}
+  .marker{position:absolute;top:50%;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#a5f3fc,#0e7490);border:2px solid #ecfeff;box-shadow:0 0 22px rgba(34,211,238,.75);transform:translate(-50%,-50%);pointer-events:none}
+  .scalelabels{display:flex;justify-content:space-between;color:var(--faint);font-size:12px;margin-top:6px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:20px}
+  .rcell{background:rgba(7,19,24,.85);border:1px solid var(--line);border-radius:14px;padding:14px 12px;text-align:center}
+  .rcell .v{font-size:24px;font-weight:800;color:var(--cyan);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  .rcell .k{font-size:11.5px;color:var(--dim);letter-spacing:.05em;text-transform:uppercase;margin-top:2px;line-height:1.45}
+  .cmpbar{height:16px;border-radius:7px;background:#0d222a;border:1px solid var(--line);overflow:hidden;margin-top:5px}
+  .cmpbar>i{display:block;height:100%;border-radius:7px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+  .cmpbar.newt>i{background:linear-gradient(90deg,#475569,#94a3b8)}
+  .cmpbar.gthb>i{background:linear-gradient(90deg,#0e7490,var(--cyan))}
+  .takeaway{margin-top:18px;font-size:16.5px;line-height:1.6;color:var(--ink)}
+  .takeaway b{color:var(--gold)}
   .kill{border-color:rgba(251,191,36,.4)}
   .kill h3{color:var(--gold)}
   footer{margin-top:70px;border-top:1px solid var(--line);padding-top:26px;color:var(--faint);font-size:13.5px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
-  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.cards .card{opacity:1}}
 </style>
+<noscript><style>.cards .card{opacity:1}</style></noscript>
 </head>
 <body>
 <canvas id="flow" aria-hidden="true"></canvas>
@@ -86,7 +109,6 @@
     <h1>THE GTH PROGRAM</h1>
     <div class="sub">Geotopological Hydrodynamics</div>
     <p class="byline">A superfluid-vacuum effective field theory of galactic dynamics — by <b>T. Abram</b> · Electronic Math</p>
-    <div><span class="tierbadge" id="tierbadge">LIVE RENDER — <b>detecting tier…</b></span></div>
     <div class="cta">
       <a class="btn primary" href="https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit">Run the audit suite</a>
       <a class="btn" href="https://doi.org/10.5281/zenodo.25048212">Read the monograph</a>
@@ -102,27 +124,48 @@
 
   <section aria-labelledby="theory-h">
     <h2 id="theory-h"><span class="no">01</span>The theory</h2>
-    <p class="lede">The vacuum is a 5D bosonic supersolid — a Lifshitz–Brazovskii viscoelastic medium. Its phonons mediate a ghost-free dilogarithm QUMOND force law; its defects and circulation carry the rest. Galactic rotation, lensing, and gravitational-wave transparency come out of one constitutive structure, stated as an effective field theory with every input owned and every claim tiered.</p>
+    <p class="lede">The vacuum is a 5D bosonic supersolid — a Lifshitz–Brazovskii viscoelastic medium. Its phonons mediate a ghost-free dilogarithm QUMOND force law; its defects and circulation carry the rest. Galactic rotation, lensing, and gravitational-wave transparency come out of one constitutive structure, stated as an effective field theory, with every input owned and every claim standing on what is shown.</p>
     <div class="panel">
       <p><strong>The honest shape.</strong> Structure derives; scales are owned constitutive inputs with registered kill conditions. One door stands openly fenced: the supersolid phase-lock needs the interaction chemical potential to be exactly zero, and the equilibrium constraints were computed in December 2026 to <em>underdetermine</em> it — they return a two-parameter family of stable equilibria, not a value. The lock is neither claimed nor abandoned. It waits on an independent determination of the couplings, and this page will say so until the day it doesn't.</p>
     </div>
   </section>
 
   <section aria-labelledby="lab-h">
-    <h2 id="lab-h"><span class="no">02</span>Touch the interpolation</h2>
-    <p class="lede">The force law crosses over at one acceleration scale. Drag the slider — or use your arrow keys — and watch the boost factor run from the Newtonian regime down into the deep-MOND regime. The audit suite verifies the exact dilogarithm action behind this crossover: its field-map slope stays between 1 and 2, everywhere — strict ellipticity, proven, not fitted.</p>
-    <div class="panel lab">
-      <div>
-        <canvas id="plot" width="640" height="300" aria-label="Plot of the QUMOND boost factor against observed acceleration"></canvas>
-        <label for="gslider" style="display:block;margin-top:12px;color:var(--dim);font-size:14px">Observed acceleration, in units of the crossover scale</label>
-        <input type="range" id="gslider" min="-300" max="200" value="-100" step="1" aria-describedby="readout">
+    <h2 id="lab-h"><span class="no">02</span>Feel the crossover</h2>
+    <p class="lede">One acceleration scale runs the whole theory. Above it, Newton rules untouched. Far below it, gravity changes character — and that change, not dark matter, is what flattens galaxy rotation curves. Pick a place, or drag along the scale, and read exactly what the law does there.</p>
+    <div class="panel">
+      <div class="chips" role="group" aria-label="Pick a place in the universe">
+        <button class="chip" type="button" data-y="2" aria-pressed="false">Saturn's orbit</button>
+        <button class="chip" type="button" data-y="0.7" aria-pressed="false">Sun's neighbourhood</button>
+        <button class="chip" type="button" data-y="0" aria-pressed="false">The crossover itself</button>
+        <button class="chip" type="button" data-y="-1" aria-pressed="true">A galaxy's edge</button>
+        <button class="chip" type="button" data-y="-2" aria-pressed="false">A faint dwarf galaxy</button>
       </div>
-      <div class="readout" id="readout" aria-live="polite">
-        <div>g<sub>obs</sub> / a<sub>0</sub> = <b id="r-x">0.100</b></div>
-        <div>boost ν = <b id="r-nu">3.70</b></div>
-        <div>true field g / a<sub>0</sub> = <b id="r-g">0.370</b></div>
-        <div>regime = <b id="r-reg">deep-MOND</b></div>
-        <div style="margin-top:10px;color:var(--faint);font-size:12.5px;line-height:1.6">Bounds proven in Audit 1:<br>1 ≤ slope ≤ 2, globally.<br>Newtonian above, deep-MOND below.</div>
+      <div class="trackwrap">
+        <div class="track" id="track" role="slider" tabindex="0" aria-label="Observed acceleration, in units of the crossover scale, logarithmic" aria-valuemin="-2" aria-valuemax="2" aria-valuenow="-1" aria-valuetext="0.1 times the crossover scale">
+          <span class="zone" style="left:0;width:25%">deep regime</span>
+          <span class="zone" style="left:25%;width:50%">crossover</span>
+          <span class="zone" style="left:75%;width:25%">Newtonian</span>
+          <span class="marker" id="marker"></span>
+        </div>
+        <div class="scalelabels"><span>0.01 ×</span><span>0.1 ×</span><span>1 × — the crossover scale</span><span>10 ×</span><span>100 ×</span></div>
+      </div>
+      <div aria-live="polite">
+        <div class="rgrid">
+          <div class="rcell"><div class="v" id="r-x">0.100</div><div class="k">observed pull, in crossover units</div></div>
+          <div class="rcell"><div class="v" id="r-nu">3.70×</div><div class="k">the boost over Newton</div></div>
+          <div class="rcell"><div class="v" id="r-g">0.370</div><div class="k">true field, in crossover units</div></div>
+          <div class="rcell"><div class="v" id="r-spd">1.92×</div><div class="k">orbital speed vs Newton's prediction</div></div>
+          <div class="rcell"><div class="v" id="r-reg">deep regime</div><div class="k">where this sits</div></div>
+        </div>
+        <div style="margin-top:20px">
+          <div class="barlabel"><span>Newton's pull from the visible mass alone</span><span>1.00×</span></div>
+          <div class="cmpbar newt"><i id="bar-newt" style="width:27%"></i></div>
+          <div class="barlabel"><span>This theory's pull from the same mass</span><span id="cmp-gth-val">3.70×</span></div>
+          <div class="cmpbar gthb"><i id="bar-gth2" style="width:100%"></i></div>
+        </div>
+        <p class="takeaway" id="takeaway"></p>
+        <p class="note" style="margin-top:12px">The exact law behind this is verified in Audit 1 of the suite: its field-map slope stays between 1 and 2 everywhere — strict ellipticity, proven, not fitted. No free knobs were turned to draw any of this; the one scale is the theory's own.</p>
       </div>
     </div>
   </section>
@@ -173,7 +216,7 @@
       <article class="card">
         <span class="tag">Paper 2</span>
         <h3>Cubic Brazovskii Necessity, Onsager–Feynman Circulation Viscosity, and Self-Auditing Closure</h3>
-        <p>The supersolid microphysics: why the cubic term is forced, what the circulation identity does and does not prove — tiers stated on the page, not in the fine print.</p>
+        <p>The supersolid microphysics: why the cubic term is forced, and what the circulation identity does and does not prove.</p>
         <a class="doi" href="https://doi.org/10.5281/zenodo.25036327">doi.org/10.5281/zenodo.25036327</a>
       </article>
     </div>
@@ -202,17 +245,41 @@
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- flow field background — Tier 1: WebGL GPU shaders ----------
+  /* ---------- flow field background — WebGL GPU shaders ----------
      The medium is the message: the vacuum flow behind this page is a real-time
-     fragment-shader field (domain-warped fbm), stirred by the visitor's pointer.
-     If WebGL is unavailable the page honestly falls back to a Tier 0 Canvas 2D
-     field, and the badge reports whichever tier is actually running. */
+     fragment-shader field (domain-warped fbm) that swirls on its own, always,
+     and is stirred hard by the visitor's pointer or fingers. If WebGL is
+     unavailable the page falls back to a Canvas 2D field with the same stir. */
   var fc = document.getElementById("flow");
-  var badge = document.getElementById("tierbadge");
-  function setBadge(html){ if (badge) badge.innerHTML = "LIVE RENDER — <b>" + html + "</b>"; }
 
+  /* Every live pointer or finger, tracked at window level so touches that
+     land on the text still stir the field behind it. Stir strength is fed by
+     movement speed; fingers get a stronger feed than the mouse, and up to
+     two centers are passed to the shader, so two fingers swirl two vortices. */
+  var pointers = new Map();
+  function toUV(cx, cy){
+    var m = Math.min(window.innerWidth, window.innerHeight);
+    return [ (cx*2 - window.innerWidth)/m, -((cy*2 - window.innerHeight)/m) ];
+  }
+  function ptrUpdate(id, cx, cy, type, down){
+    var u = toUV(cx, cy), prev = pointers.get(id);
+    var vel = prev ? Math.hypot(u[0]-prev.x, u[1]-prev.y) : 0;
+    var feed = (type === "touch") ? 1.6 : 1.0;
+    var target = Math.min(3.4, (0.55 + vel*12 + (down ? 0.9 : 0)) * feed);
+    pointers.set(id, {x:u[0], y:u[1], stir: Math.max(target, prev ? prev.stir*0.9 : 0), type: type || "mouse"});
+  }
+  window.addEventListener("pointerdown", function(e){ ptrUpdate(e.pointerId, e.clientX, e.clientY, e.pointerType, true); }, {passive:true});
+  window.addEventListener("pointermove", function(e){ ptrUpdate(e.pointerId, e.clientX, e.clientY, e.pointerType, false); }, {passive:true});
+  function ptrEnd(e){ pointers.delete(e.pointerId); }
+  window.addEventListener("pointerup", ptrEnd);
+  window.addEventListener("pointercancel", ptrEnd);
+  if (!window.PointerEvent){
+    window.addEventListener("touchstart", function(e){ for (var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i]; ptrUpdate(9000+t.identifier, t.clientX, t.clientY, "touch", true); } }, {passive:true});
+    window.addEventListener("touchmove", function(e){ for (var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i]; ptrUpdate(9000+t.identifier, t.clientX, t.clientY, "touch", false); } }, {passive:true});
+    window.addEventListener("touchend", function(e){ for (var i=0;i<e.changedTouches.length;i++) pointers.delete(9000+e.changedTouches[i].identifier); });
+    window.addEventListener("touchcancel", function(e){ for (var i=0;i<e.changedTouches.length;i++) pointers.delete(9000+e.changedTouches[i].identifier); });
+  }
   function startFallback2D(){
-    setBadge("Tier 0 · Canvas 2D fallback");
     var fx = fc.getContext("2d");
     var W, H, parts = [];
     function sizeFlow(){
@@ -228,8 +295,12 @@
     function stepFlow(t){
       fx.fillStyle = "rgba(4,9,12,0.16)"; fx.fillRect(0,0,W,H);
       fx.strokeStyle = "rgba(34,211,238,0.5)"; fx.lineWidth = 1.1; fx.beginPath();
+      var fp = pointers.values().next().value;
+      var fpx = fp ? (fp.x * Math.min(W, H) + W) / 2 : -9999, fpy = fp ? (H - fp.y * Math.min(W, H)) / 2 : -9999;
       for (var i=0;i<parts.length;i++){
         var p = parts[i], a = field(p.x, p.y, t);
+        var dx = p.x - fpx, dy = p.y - fpy, dd = Math.hypot(dx, dy);
+        if (dd < 230 && dd > 1){ var sw = (1 - dd/230) * (fp ? fp.stir : 0); a += sw * 1.9; var pull = sw * 0.9; p.x += (-dy/dd) * pull * 2.2; p.y += (dx/dd) * pull * 2.2; }
         var nx = p.x + Math.cos(a)*1.6, ny = p.y + Math.sin(a)*1.6;
         fx.moveTo(p.x, p.y); fx.lineTo(nx, ny);
         p.x = nx; p.y = ny; p.life--;
@@ -250,7 +321,7 @@
     var vsrc = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }";
     var fsrc = [
       "precision highp float;",
-      "uniform vec2 u_res; uniform float u_time; uniform vec2 u_ptr; uniform float u_stir;",
+      "uniform vec2 u_res; uniform float u_time; uniform vec2 u_ptr; uniform float u_stir; uniform vec2 u_ptr2; uniform float u_stir2;",
       "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }",
       "float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);",
       "  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }",
@@ -258,9 +329,14 @@
       "void main(){",
       "  vec2 uv = (gl_FragCoord.xy*2.0 - u_res) / min(u_res.x, u_res.y);",
       "  float t = u_time * 0.028;",
+      "  vec2 ac = vec2(sin(u_time*0.11), cos(u_time*0.087)) * 0.62;",
+      "  vec2 da = uv - ac;",
+      "  float sa = 0.95 * exp(-length(da)*1.8);",
       "  vec2 d = uv - u_ptr;",
-      "  float swirl = u_stir * exp(-length(d)*2.1) * 2.3;",
-      "  vec2 p = uv * 1.55 + vec2(-d.y, d.x) * swirl + d * u_stir * exp(-length(d)*2.6) * 0.55;",
+      "  vec2 d2 = uv - u_ptr2;",
+      "  vec2 p = uv * 1.55 + vec2(-da.y, da.x) * sa",
+      "    + vec2(-d.y, d.x) * (u_stir * exp(-length(d)*2.1) * 2.3) + d * u_stir * exp(-length(d)*2.6) * 0.55",
+      "    + vec2(-d2.y, d2.x) * (u_stir2 * exp(-length(d2)*2.1) * 2.3) + d2 * u_stir2 * exp(-length(d2)*2.6) * 0.55;",
       "  vec2 q = vec2(fbm(p + t*0.7), fbm(p + vec2(5.2, 1.3) - t*0.6));",
       "  vec2 r = vec2(fbm(p + 2.2*q + vec2(1.7, 9.2) + 0.14*t), fbm(p + 2.2*q + vec2(8.3, 2.8) - 0.11*t));",
       "  float f = fbm(p + 2.6*r);",
@@ -268,6 +344,8 @@
       "  col = mix(col, vec3(0.055,0.520,0.640), clamp(length(q)*0.55, 0.0, 1.0) * clamp(f*1.4, 0.0, 1.0));",
       "  col = mix(col, vec3(0.360,0.880,0.930), clamp(pow(f, 3.0)*1.35, 0.0, 1.0));",
       "  col += vec3(0.10,0.55,0.60) * u_stir * exp(-length(d)*3.4);",
+      "  col += vec3(0.10,0.55,0.60) * u_stir2 * exp(-length(d2)*3.4);",
+      "  col += vec3(0.05,0.28,0.30) * sa;",
       "  float vig = 1.0 - 0.42*pow(length(uv*vec2(0.72, 0.9)), 2.2);",
       "  gl_FragColor = vec4(col * vig, 1.0);",
       "}"
@@ -289,20 +367,10 @@
     var loc = gl.getAttribLocation(prog, "p");
     gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var uRes = gl.getUniformLocation(prog, "u_res"), uTime = gl.getUniformLocation(prog, "u_time"),
-        uPtr = gl.getUniformLocation(prog, "u_ptr"), uStir = gl.getUniformLocation(prog, "u_stir");
+        uPtr = gl.getUniformLocation(prog, "u_ptr"), uStir = gl.getUniformLocation(prog, "u_stir"),
+        uPtr2 = gl.getUniformLocation(prog, "u_ptr2"), uStir2 = gl.getUniformLocation(prog, "u_stir2");
     var is2 = (typeof WebGL2RenderingContext !== "undefined") && (gl instanceof WebGL2RenderingContext);
-    setBadge(is2 ? "Tier 1 · WebGL2 GPU shaders" : "Tier 1 · WebGL GPU shaders");
-    var ptrX = 0, ptrY = 0, smX = 0, smY = 0, stir = 0, stirT = 0;
-    function toUV(cx, cy){
-      var m = Math.min(window.innerWidth, window.innerHeight);
-      return [ (cx*2 - window.innerWidth)/m, -((cy*2 - window.innerHeight)/m) ];
-    }
-    window.addEventListener("pointermove", function(e){
-      var u = toUV(e.clientX, e.clientY); ptrX = u[0]; ptrY = u[1]; stirT = 1.35;
-    }, {passive:true});
-    window.addEventListener("pointerdown", function(e){
-      var u = toUV(e.clientX, e.clientY); ptrX = u[0]; ptrY = u[1]; stirT = 2.1;
-    }, {passive:true});
+    var sm1x = 0, sm1y = 0, sm2x = 0, sm2y = 0, st1 = 0, st2 = 0;
     function sizeGL(){
       var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       fc.width = Math.floor(window.innerWidth * dpr); fc.height = Math.floor(window.innerHeight * dpr);
@@ -312,16 +380,23 @@
     var t0 = performance.now();
     function frame(now){
       var t = (now - t0) / 1000;
-      smX += (ptrX - smX) * 0.045; smY += (ptrY - smY) * 0.045;
-      stir += (stirT - stir) * 0.06; stirT *= 0.992;
+      var arr = Array.from(pointers.values()).sort(function(a, b){ return b.stir - a.stir; });
+      for (var i = 0; i < arr.length; i++) arr[i].stir *= 0.93;
+      var p1 = arr[0], p2 = arr[1];
+      if (p1){ var lp = (p1.type === "touch") ? 0.26 : 0.09; sm1x += (p1.x - sm1x) * lp; sm1y += (p1.y - sm1y) * lp; st1 += (p1.stir - st1) * 0.2; }
+      else st1 *= 0.94;
+      if (p2){ sm2x += (p2.x - sm2x) * 0.26; sm2y += (p2.y - sm2y) * 0.26; st2 += (p2.stir - st2) * 0.2; }
+      else st2 *= 0.94;
       gl.uniform2f(uRes, fc.width, fc.height);
       gl.uniform1f(uTime, t);
-      gl.uniform2f(uPtr, smX, smY);
-      gl.uniform1f(uStir, stir);
+      gl.uniform2f(uPtr, sm1x, sm1y);
+      gl.uniform1f(uStir, st1);
+      gl.uniform2f(uPtr2, sm2x, sm2y);
+      gl.uniform1f(uStir2, st2);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!document.hidden && !reduced) requestAnimationFrame(frame);
     }
-    if (reduced){ gl.uniform2f(uRes, fc.width, fc.height); gl.uniform1f(uTime, 14.0); gl.uniform2f(uPtr, 0, 0); gl.uniform1f(uStir, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    if (reduced){ gl.uniform2f(uRes, fc.width, fc.height); gl.uniform1f(uTime, 14.0); gl.uniform2f(uPtr, 0, 0); gl.uniform1f(uStir, 0); gl.uniform2f(uPtr2, 0, 0); gl.uniform1f(uStir2, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     else requestAnimationFrame(frame);
     document.addEventListener("visibilitychange", function(){ if(!document.hidden && !reduced) requestAnimationFrame(frame); });
     return true;
@@ -329,45 +404,78 @@
 
   if (!startWebGL()) startFallback2D();
 
-  /* ---------- interpolation lab ---------- */
+  /* ---------- crossover explorer ---------- */
   function nu(y){ return 0.5 + Math.sqrt(0.25 + 1/y); }
-  var plot = document.getElementById("plot"), px = plot.getContext("2d");
-  var slider = document.getElementById("gslider");
+  var track = document.getElementById("track"), marker = document.getElementById("marker");
   var rx = document.getElementById("r-x"), rnu = document.getElementById("r-nu"),
-      rg = document.getElementById("r-g"), rreg = document.getElementById("r-reg");
-  var X0 = -3, X1 = 2, Y0 = 0, Y1 = 1.55; // log10 ranges: x: g_obs/a0, y: nu
-  function mapX(lx){ return 46 + (lx - X0)/(X1 - X0) * (plot.width - 62); }
-  function mapY(ly){ return plot.height - 34 - (ly - Y0)/(Y1 - Y0) * (plot.height - 54); }
-  function drawPlot(cur){
-    var w = plot.width, h = plot.height;
-    px.clearRect(0,0,w,h);
-    px.strokeStyle = "rgba(95,136,145,0.35)"; px.fillStyle = "#5f8891"; px.font = "11px ui-monospace, monospace"; px.lineWidth = 1;
-    for (var gx = X0; gx <= X1; gx++){ var X = mapX(gx); px.beginPath(); px.moveTo(X, 10); px.lineTo(X, h-34); px.stroke(); px.fillText("10^"+gx, X-10, h-18); }
-    for (var gy = 0; gy <= 1.5; gy += 0.5){ var Y = mapY(gy); px.beginPath(); px.moveTo(46, Y); px.lineTo(w-16, Y); px.stroke(); px.fillText((Math.pow(10,gy)).toFixed(gy%1?1:0), 8, Y+4); }
-    px.strokeStyle = "#22d3ee"; px.lineWidth = 2.4; px.beginPath();
-    for (var i = 0; i <= 220; i++){
-      var lx = X0 + (X1 - X0) * i/220, y = Math.pow(10, lx), ly = Math.log10(nu(y));
-      var Xp = mapX(lx), Yp = mapY(ly);
-      if (i === 0) px.moveTo(Xp, Yp); else px.lineTo(Xp, Yp);
+      rg = document.getElementById("r-g"), rspd = document.getElementById("r-spd"),
+      rreg = document.getElementById("r-reg"), take = document.getElementById("takeaway"),
+      barN = document.getElementById("bar-newt"), barG = document.getElementById("bar-gth2"),
+      cmpVal = document.getElementById("cmp-gth-val");
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var cur = -1; // log10 of g_obs / a0
+  function fmt(v){ return v < 0.095 ? v.toFixed(3) : (v < 9.95 ? v.toFixed(2) : v.toFixed(1)); }
+  function setExplorer(lx, fromChip){
+    cur = Math.max(-2, Math.min(2, lx));
+    var y = Math.pow(10, cur), v = nu(y), g = v * y;
+    rx.textContent = fmt(y);
+    rnu.textContent = v.toFixed(2) + "×";
+    rg.textContent = fmt(g);
+    rspd.textContent = Math.sqrt(v).toFixed(2) + "×";
+    var pct = (cur + 2) / 4 * 100;
+    marker.style.left = pct + "%";
+    barG.style.width = "100%";
+    barN.style.width = Math.max(4, 100 / v) + "%";
+    cmpVal.textContent = v.toFixed(2) + "×";
+    track.setAttribute("aria-valuenow", cur.toFixed(2));
+    track.setAttribute("aria-valuetext", fmt(y) + " times the crossover scale");
+    if (y > 8){
+      rreg.textContent = "Newtonian";
+      take.innerHTML = "<b>Newton rules here.</b> The boost is " + v.toFixed(3) + " — a rounding error. Planets, probes and Saturn feel plain Newtonian gravity, which is exactly why the Solar System never noticed this law.";
+    } else if (y >= 0.12){
+      rreg.textContent = "crossover";
+      take.innerHTML = "<b>The crossover.</b> The boost is switching on: the same visible mass pulls " + v.toFixed(2) + " times harder than Newton says, and stars orbit " + Math.sqrt(v).toFixed(2) + " times faster than Newton predicts. One law, mid-change — neither Newton nor the deep limit.";
+    } else {
+      rreg.textContent = "deep regime";
+      take.innerHTML = "<b>The deep regime.</b> Pull no longer falls off the Newtonian way. The same visible mass pulls " + v.toFixed(2) + " times harder than Newton says, so stars at a galaxy's edge keep their speed instead of slowing — the flat rotation curves, with no dark matter added.";
     }
-    px.stroke();
-    var cy = Math.pow(10, cur), cv = nu(cy);
-    var cxp = mapX(cur), cyp = mapY(Math.log10(cv));
-    px.strokeStyle = "rgba(251,191,36,0.65)"; px.lineWidth = 1; px.setLineDash([4,4]);
-    px.beginPath(); px.moveTo(cxp, 10); px.lineTo(cxp, h-34); px.stroke(); px.setLineDash([]);
-    px.fillStyle = "#fbbf24"; px.beginPath(); px.arc(cxp, cyp, 5.5, 0, 7); px.fill();
-    px.fillStyle = "#9fc3cb"; px.fillText("boost ν", w-86, 24); px.fillText("g_obs / a0 →", w-104, h-18);
+    if (!fromChip) chips.forEach(function(c){ c.setAttribute("aria-pressed", "false"); });
   }
-  function updateLab(){
-    var lx = slider.value/100, y = Math.pow(10, lx), v = nu(y);
-    rx.textContent = y < 0.095 ? y.toFixed(3) : y.toFixed(2);
-    rnu.textContent = v.toFixed(2);
-    rg.textContent = (v*y < 0.095 ? (v*y).toFixed(3) : (v*y).toFixed(2));
-    rreg.textContent = y > 8 ? "Newtonian" : (y < 0.12 ? "deep-MOND" : "crossover");
-    drawPlot(lx);
+  chips.forEach(function(c){
+    c.addEventListener("click", function(){
+      chips.forEach(function(x){ x.setAttribute("aria-pressed", "false"); });
+      c.setAttribute("aria-pressed", "true");
+      setExplorer(parseFloat(c.getAttribute("data-y")), true);
+    });
+  });
+  function trackTo(clientX){
+    var r = track.getBoundingClientRect();
+    var f = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+    setExplorer(-2 + f * 4, false);
   }
-  slider.addEventListener("input", updateLab);
-  updateLab();
+  var dragging = false;
+  track.addEventListener("pointerdown", function(e){ dragging = true; track.setPointerCapture(e.pointerId); trackTo(e.clientX); });
+  track.addEventListener("pointermove", function(e){ if (dragging) trackTo(e.clientX); });
+  track.addEventListener("pointerup", function(){ dragging = false; });
+  track.addEventListener("pointercancel", function(){ dragging = false; });
+  track.addEventListener("keydown", function(e){
+    var step = (e.key === "ArrowLeft" || e.key === "ArrowDown") ? -0.1 : (e.key === "ArrowRight" || e.key === "ArrowUp") ? 0.1 : 0;
+    if (step){ e.preventDefault(); setExplorer(cur + step, false); }
+    else if (e.key === "Home"){ e.preventDefault(); setExplorer(-2, false); }
+    else if (e.key === "End"){ e.preventDefault(); setExplorer(2, false); }
+  });
+  setExplorer(-1, true);
+
+  /* ---------- record cards: swing in when they land ---------- */
+  var recCards = document.querySelectorAll(".cards .card");
+  function swingAll(){ recCards.forEach(function(c){ c.classList.add("swing"); }); }
+  if ("IntersectionObserver" in window && !reduced){
+    var cio = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("swing"); cio.unobserve(e.target); } });
+    }, {threshold: 0.18});
+    recCards.forEach(function(c){ cio.observe(c); });
+    setTimeout(swingAll, 2200);
+  } else swingAll();
 
   /* ---------- Saturn bars ---------- */
   function setBars(){
