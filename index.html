@@ -16,9 +16,10 @@
   body{background:var(--bg);color:var(--ink);font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55;overflow-x:hidden}
   a{color:var(--cyan)}
   a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
-  #flow{position:fixed;inset:0;z-index:0;opacity:.55}
+  #flow{position:fixed;inset:0;z-index:0;opacity:.88}
+  #matter{position:fixed;inset:0;z-index:2;pointer-events:none}
   .veil{position:fixed;inset:0;z-index:1;background:radial-gradient(1100px 600px at 50% -5%,rgba(34,211,238,.13),transparent 60%),linear-gradient(180deg,rgba(4,9,12,.25),rgba(4,9,12,.88) 78%);pointer-events:none}
-  main{position:relative;z-index:2;max-width:1060px;margin:0 auto;padding:0 20px 90px}
+  main{position:relative;z-index:3;max-width:1060px;margin:0 auto;padding:0 20px 90px}
   header{padding:64px 0 8px;text-align:center}
   .dude{width:148px;height:148px;border-radius:50%;object-fit:cover;border:2px solid var(--line);box-shadow:0 0 44px rgba(34,211,238,.35);background:var(--panel)}
   .kicker{letter-spacing:.34em;font-size:12px;color:var(--teal);text-transform:uppercase;margin-top:26px}
@@ -139,6 +140,7 @@
 <button id="calmbtn" type="button" aria-pressed="false">Calm the field</button>
 <canvas id="flow" aria-hidden="true"></canvas>
 <div class="veil" aria-hidden="true"></div>
+<canvas id="matter" aria-hidden="true"></canvas>
 <main>
   <header>
     <img class="dude" src="dude.png" alt="Electronic Math mascot — the cyan shades dude" width="148" height="148">
@@ -173,7 +175,7 @@
     </div>
     <div class="resonance" aria-live="polite">
       <div class="resbar"><i id="resfill"></i></div>
-      <div class="reslabel">Field resonance <b id="resval">0%</b> · vortices spun <b id="vortval">0</b> — stir the background with a finger or the mouse</div>
+      <div class="reslabel">Field resonance <b id="resval">0%</b> · vortices spun <b id="vortval">0</b> · matter created <b id="matterval">0</b> — stir the background: interaction creates matter</div>
     </div>
     <div class="fieldnote" id="fieldnote"><span class="fk">Field note</span><span id="fieldnotetext">The medium behind this page is live. Drag a finger across it — fast moves stir it hardest. Charge the resonance and the field will tell you things.</span></div>
     <div class="stats" role="list">
@@ -327,6 +329,10 @@
   function ptrUpdate(id, cx, cy, type, down){
     var u = toUV(cx, cy), prev = pointers.get(id);
     var vel = prev ? Math.hypot(u[0]-prev.x, u[1]-prev.y) : 0;
+    if (typeof spawnMatter === "function"){
+      if (down) spawnMatter(cx, cy, 7, 0, 0);
+      else if (vel > 0.012 && prev) spawnMatter(cx, cy, 3, (u[0]-prev.x) * 900, -(u[1]-prev.y) * 900);
+    }
     var feed = (type === "touch") ? 1.6 : 1.0;
     var target = Math.min(3.4, (0.55 + vel*12 + (down ? 0.9 : 0)) * feed);
     pointers.set(id, {x:u[0], y:u[1], stir: Math.max(target, prev ? prev.stir*0.9 : 0), type: type || "mouse"});
@@ -414,7 +420,7 @@
       "  col += vec3(0.10,0.55,0.60) * u_stir2 * exp(-length(d2)*3.4);",
       "  col += vec3(0.05,0.28,0.30) * sa;",
       "  float vig = 1.0 - 0.42*pow(length(uv*vec2(0.72, 0.9)), 2.2);",
-      "  gl_FragColor = vec4(col * vig, 1.0);",
+      "  gl_FragColor = vec4(col * vig * 1.38, 1.0);",
       "}"
     ].join("\n");
     function sh(type, src){
@@ -481,7 +487,7 @@
       rreg = document.getElementById("r-reg"), take = document.getElementById("takeaway"),
       barN = document.getElementById("bar-newt"), barG = document.getElementById("bar-gth2"),
       cmpVal = document.getElementById("cmp-gth-val");
-  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip[data-y]"));
   var cur = -1; // log10 of g_obs / a0
   function fmt(v){ return v < 0.095 ? v.toFixed(3) : (v < 9.95 ? v.toFixed(2) : v.toFixed(1)); }
   function setExplorer(lx, fromChip){
@@ -578,7 +584,7 @@
     [75, "Two falsifiers are already registered against data arriving 2026 to 2030 — a paired lensing ratio at 7.14 sigma and a differential rotation test at 5.87 sigma. If the data says no, the theory dies. That is the deal."],
     [100, "FULL RESONANCE. You are stirring the same medium the theory says fills everything — a 5D bosonic supersolid whose defects are matter and whose flow is gravity. The papers are framed above. The audits are one command. Go and try to kill it."]
   ];
-  var noteShown = 0;
+  var noteShown = 0, peakResonance = 0;
   function feedResonance(amount){
     resonance = Math.min(100, resonance + amount);
     if (resonance >= 100) fullUntil = performance.now() + 10000;
@@ -607,12 +613,70 @@
     if (strong > 2.1 && !wasStrong){ vortices++; vortVal.textContent = vortices; }
     wasStrong = strong > 2.1;
     resonance = Math.max(0, resonance - 0.35);
+    if (resonance > peakResonance) peakResonance = resonance;
     resFill.style.width = resonance + "%";
     resVal.textContent = Math.round(resonance) + "%";
     for (var n = notes.length - 1; n >= 0; n--){
-      if (resonance >= notes[n][0]){ if (noteShown !== n){ noteShown = n; noteText.textContent = notes[n][1]; } break; }
+      if (peakResonance >= notes[n][0]){ if (noteShown !== n){ noteShown = n; noteText.textContent = notes[n][1]; } break; }
     }
   }, 120);
+
+  /* ---------- matter: what interaction creates ----------
+     Stirring condenses the medium into defects — bright grains that swirl
+     around your vortices, pull gently toward each other, clump, and fade
+     back into the field over about fifteen seconds. */
+  var mcanvas = document.getElementById("matter"), mctx = mcanvas.getContext("2d");
+  var grains = [], matterMade = 0, matterVal = document.getElementById("matterval");
+  function sizeMatter(){ mcanvas.width = window.innerWidth; mcanvas.height = window.innerHeight; }
+  sizeMatter(); window.addEventListener("resize", sizeMatter);
+  function spawnMatter(cx, cy, n, vx, vy){
+    if (!mctx || !motionOn()) return;
+    for (var i = 0; i < n; i++){
+      if (grains.length >= 320) grains.shift();
+      var a = Math.random() * 6.283, sp = Math.random() * 0.9;
+      grains.push({ x: cx + (Math.random()-0.5) * 14, y: cy + (Math.random()-0.5) * 14,
+        vx: (vx || 0) * (0.25 + Math.random() * 0.4) + Math.cos(a) * sp,
+        vy: (vy || 0) * (0.25 + Math.random() * 0.4) + Math.sin(a) * sp,
+        life: 1, gold: Math.random() < 0.3, r: 1.4 + Math.random() * 1.5 });
+      matterMade++;
+    }
+    matterVal.textContent = matterMade;
+  }
+  if (dude) dude.addEventListener("click", function(){
+    var r = dude.getBoundingClientRect();
+    spawnMatter(r.left + r.width/2, r.top + r.height/2, 26, 0, 0);
+  });
+  setInterval(function(){
+    if (!motionOn()) return;
+    var W = mcanvas.width, H = mcanvas.height;
+    mctx.clearRect(0, 0, W, H);
+    var ptrs = Array.from(pointers.values());
+    var m = Math.min(W, H);
+    for (var i = grains.length - 1; i >= 0; i--){
+      var g = grains[i];
+      g.life -= 1/450;
+      if (g.life <= 0){ grains.splice(i, 1); continue; }
+      for (var j = 0; j < ptrs.length; j++){
+        var px = (ptrs[j].x * m + W) / 2, py = (H - ptrs[j].y * m) / 2;
+        var dx = g.x - px, dy = g.y - py, d2 = dx*dx + dy*dy;
+        if (d2 < 57600 && d2 > 4){ var d = Math.sqrt(d2), sw = (1 - d/240) * ptrs[j].stir * 0.55; g.vx += (-dy/d) * sw; g.vy += (dx/d) * sw; }
+      }
+      for (var k = 0; k < grains.length; k++){
+        if (k === i) continue;
+        var o = grains[k], ax = o.x - g.x, ay = o.y - g.y, ad2 = ax*ax + ay*ay;
+        if (ad2 < 8100 && ad2 > 9){ var ad = Math.sqrt(ad2); g.vx += (ax/ad) * 0.012; g.vy += (ay/ad) * 0.012; }
+      }
+      g.vx *= 0.965; g.vy *= 0.965;
+      g.x += g.vx; g.y += g.vy;
+      var al = Math.min(1, g.life * 1.6);
+      mctx.beginPath();
+      mctx.fillStyle = g.gold ? "rgba(251,191,36," + (0.13 * al) + ")" : "rgba(34,211,238," + (0.13 * al) + ")";
+      mctx.arc(g.x, g.y, g.r * 3.1, 0, 6.283); mctx.fill();
+      mctx.beginPath();
+      mctx.fillStyle = g.gold ? "rgba(254,243,199," + (0.95 * al) + ")" : "rgba(207,250,254," + (0.95 * al) + ")";
+      mctx.arc(g.x, g.y, g.r, 0, 6.283); mctx.fill();
+    }
+  }, 33);
 
   /* ---------- audit console ---------- */
   var lines = [
