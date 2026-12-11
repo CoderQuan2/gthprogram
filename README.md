@@ -14,6 +14,10 @@ This repository holds only the landing page (`index.html` — self-contained, no
 - **Paper 2 — the supersolid microphysics:** [doi.org/10.5281/zenodo.24958941](https://doi.org/10.5281/zenodo.24958941)
 - **The gth5000 release:** [github.com/CoderQuan2/geotopologicalhydrodynamics-audit/releases/tag/gth5000](https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit/releases/tag/gth5000)
 
+## Field contact
+
+**Scout Field Research & Operations Division** — Direct Line for Scout: **(810) 676-3156** · Geotopological Hydrodynamics Field Contact · Quanum Systems, Grand Blanc, Michigan · Email: tabram2000@proton.me
+
 ## The standing rules of the program
 
 - Every new Geotopological version ships as a **release** — a GitHub release and a new version on its Zenodo record.
