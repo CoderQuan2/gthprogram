@@ -10,7 +10,7 @@ This repository holds only the landing page (`index.html` — self-contained, no
 
 - **The audit suite & files:** [geotopologicalhydrodynamics-audit](https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit) — the one-command verification suite, the Lean 4 theorem core, both papers, and the 108-page monograph.
 - **The monograph:** [doi.org/10.5281/zenodo.25211337](https://doi.org/10.5281/zenodo.25211337) · all versions: [doi.org/10.5281/zenodo.18103329](https://doi.org/10.5281/zenodo.18103329)
-- **Paper 1 — the astrophysical wedge:** [doi.org/10.5281/zenodo.25211371](https://doi.org/10.5281/zenodo.25211371)
+- **Paper 1 — the astrophysical wedge:** [doi.org/10.5281/zenodo.25212166](https://doi.org/10.5281/zenodo.25212166)
 - **Paper 2 — the supersolid microphysics:** [doi.org/10.5281/zenodo.25036327](https://doi.org/10.5281/zenodo.25036327)
 - **Releases:** [github.com/CoderQuan2/geotopologicalhydrodynamics-audit/releases](https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit/releases)
 
