@@ -9,10 +9,10 @@
 [![Validate releases](https://github.com/CoderQuan2/gthprogram/actions/workflows/validate-releases.yml/badge.svg)](https://github.com/CoderQuan2/gthprogram/actions/workflows/validate-releases.yml)
 
 **[Programme page](https://coderquan2.github.io/gthprogram/) ·
-[Monograph](https://doi.org/10.5281/zenodo.25466651) ·
+[Monograph](https://doi.org/10.5281/zenodo.25501461) ·
 [Paper 1](https://doi.org/10.5281/zenodo.25212166) ·
 [Paper 2](https://doi.org/10.5281/zenodo.25036327) ·
-[Master Equations](https://doi.org/10.5281/zenodo.25466663) ·
+[Master Equations](https://doi.org/10.5281/zenodo.25501717) ·
 [Audit suite](https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit) ·
 [SPARC benchmark](https://github.com/CoderQuan2/gth-sparc-benchmark)**
 
@@ -74,10 +74,10 @@ page and the record ever disagree, the build fails.
 <!-- RELEASES:TABLE:START -->
 | Record | Title | Current version | All versions | Published | Version | Pages |
 |---|---|---|---|---|---|---|
-| Monograph | Geotopological Hydrodynamics | [10.5281/zenodo.25466651](https://doi.org/10.5281/zenodo.25466651) | [10.5281/zenodo.18103329](https://doi.org/10.5281/zenodo.18103329) | 2026-12-20 | 45 | 107 |
+| Monograph | Geotopological Hydrodynamics | [10.5281/zenodo.25501461](https://doi.org/10.5281/zenodo.25501461) | [10.5281/zenodo.18103329](https://doi.org/10.5281/zenodo.18103329) | 2026-12-21 | 46 | 108 |
 | Paper 1 | A Ghost-Free Dilogarithm QUMOND and Biharmonic Viscoelastic Effective Field Theory for Galactic Dynamics: SPARC 175, Fast-Bar Retention, and Pre-Registered Euclid/Rubin Lensing Tests | [10.5281/zenodo.25212166](https://doi.org/10.5281/zenodo.25212166) | [10.5281/zenodo.24958873](https://doi.org/10.5281/zenodo.24958873) | 2026-12-14 | 5 | 3 |
 | Paper 2 | Cubic Brazovskii Necessity, Onsager-Feynman Circulation Viscosity, and Self-Auditing Closure in a 5D Bosonic Supersolid Effective Field Theory | [10.5281/zenodo.25036327](https://doi.org/10.5281/zenodo.25036327) | [10.5281/zenodo.24958940](https://doi.org/10.5281/zenodo.24958940) | 2026-12-10 | 3 | 2 |
-| Master Equations | Geotopological Hydrodynamics: Master Equations | [10.5281/zenodo.25466663](https://doi.org/10.5281/zenodo.25466663) | [10.5281/zenodo.25466662](https://doi.org/10.5281/zenodo.25466662) | 2026-12-21 | 1 | 25 |
+| Master Equations | Geotopological Hydrodynamics: Master Equations | [10.5281/zenodo.25501717](https://doi.org/10.5281/zenodo.25501717) | [10.5281/zenodo.25466662](https://doi.org/10.5281/zenodo.25466662) | 2026-12-21 | 2 | 26 |
 <!-- RELEASES:TABLE:END -->
 
 <img src="assets/program-map.svg" alt="The works and the code that checks them" width="100%">
@@ -153,8 +153,8 @@ Cite the version you used, or the concept DOI for the work as a whole.
   title        = {Geotopological Hydrodynamics},
   year         = {2026},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25466651},
-  url          = {https://doi.org/10.5281/zenodo.25466651},
+  doi          = {10.5281/zenodo.25501461},
+  url          = {https://doi.org/10.5281/zenodo.25501461},
   note         = {All versions: 10.5281/zenodo.18103329}
 }
 
@@ -186,8 +186,8 @@ Cite the version you used, or the concept DOI for the work as a whole.
   title        = {Geotopological Hydrodynamics: Master Equations},
   year         = {2026},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25466663},
-  url          = {https://doi.org/10.5281/zenodo.25466663},
+  doi          = {10.5281/zenodo.25501717},
+  url          = {https://doi.org/10.5281/zenodo.25501717},
   note         = {Supplement to the monograph}
 }
 ```
@@ -206,9 +206,9 @@ Cite the version you used, or the concept DOI for the work as a whole.
 Email: [tabram2000@proton.me](mailto:tabram2000@proton.me) ·
 Scout Field Research & Operations Division, direct line: **(810) 676-3156**
 
-Papers 1 and 2 and the Master Equations are published under
+The monograph, Papers 1 and 2, and the Master Equations are published under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) on their Zenodo
-records; the monograph record carries no license field. The code in this
+records. The code in this
 repository may be read, run, and checked by anyone.
 
 <div align="center">

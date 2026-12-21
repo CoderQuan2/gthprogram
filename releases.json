@@ -28,23 +28,24 @@
       "author": "T. Abram",
       "concept_doi": "10.5281/zenodo.18103329",
       "concept_record_id": 18103329,
-      "license": null,
+      "license": "cc-by-4.0",
       "current": {
-        "doi": "10.5281/zenodo.25466651",
-        "record_id": 25466651,
-        "version": null,
-        "version_number": 45,
-        "publication_date": "2026-12-20",
-        "pages": 107,
+        "doi": "10.5281/zenodo.25501461",
+        "record_id": 25501461,
+        "version": "2026.12.21",
+        "version_number": 46,
+        "publication_date": "2026-12-21",
+        "pages": 108,
         "files": [
           {
-            "name": "Geotopological-Hydrodynamics-Monograph-2026-12-14.pdf",
-            "size": 4294342,
-            "md5": "3991a72525005b495ed2722c9b8ae7da"
+            "name": "Geotopological-Hydrodynamics-Monograph-2026-12-21.pdf",
+            "size": 4309409,
+            "md5": "8010025c341fd36c17aa70321b8195be"
           }
         ]
       },
       "previous_dois": [
+        "10.5281/zenodo.25466651",
         "10.5281/zenodo.25211337",
         "10.5281/zenodo.25209450"
       ],
@@ -53,6 +54,21 @@
           "relation": "isSupplementedBy",
           "identifier": "https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit",
           "scheme": "url"
+        },
+        {
+          "relation": "references",
+          "identifier": "10.5281/zenodo.25212166",
+          "scheme": "doi"
+        },
+        {
+          "relation": "references",
+          "identifier": "10.5281/zenodo.25036327",
+          "scheme": "doi"
+        },
+        {
+          "relation": "isSupplementedBy",
+          "identifier": "10.5281/zenodo.25501717",
+          "scheme": "doi"
         }
       ],
       "version_policy": "version-update-only"
@@ -91,6 +107,21 @@
           "relation": "isSupplementedBy",
           "identifier": "https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit",
           "scheme": "url"
+        },
+        {
+          "relation": "references",
+          "identifier": "10.5281/zenodo.25501461",
+          "scheme": "doi"
+        },
+        {
+          "relation": "references",
+          "identifier": "10.5281/zenodo.25036327",
+          "scheme": "doi"
+        },
+        {
+          "relation": "references",
+          "identifier": "10.5281/zenodo.25501717",
+          "scheme": "doi"
         }
       ],
       "version_policy": "version-update"
@@ -126,6 +157,21 @@
           "relation": "isSupplementedBy",
           "identifier": "https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit",
           "scheme": "url"
+        },
+        {
+          "relation": "references",
+          "identifier": "10.5281/zenodo.25501461",
+          "scheme": "doi"
+        },
+        {
+          "relation": "references",
+          "identifier": "10.5281/zenodo.25212166",
+          "scheme": "doi"
+        },
+        {
+          "relation": "references",
+          "identifier": "10.5281/zenodo.25501717",
+          "scheme": "doi"
         }
       ],
       "version_policy": "version-update"
@@ -141,26 +187,43 @@
       "concept_record_id": 25466662,
       "license": "cc-by-4.0",
       "current": {
-        "doi": "10.5281/zenodo.25466663",
-        "record_id": 25466663,
-        "version": null,
-        "version_number": 1,
+        "doi": "10.5281/zenodo.25501717",
+        "record_id": 25501717,
+        "version": "2026.12.21",
+        "version_number": 2,
         "publication_date": "2026-12-21",
-        "pages": 25,
+        "pages": 26,
         "files": [
           {
-            "name": "Geotopological-Hydrodynamics-Master-Equations-2026-12-14.pdf",
-            "size": 368795,
-            "md5": "99a270db12a5764a4dad014f53738cfe"
+            "name": "Geotopological-Hydrodynamics-Master-Equations-2026-12-21.pdf",
+            "size": 385436,
+            "md5": "861429beafa841256b1606a94a9e4043"
           }
         ]
       },
-      "previous_dois": [],
+      "previous_dois": [
+        "10.5281/zenodo.25466663"
+      ],
       "relations": [
         {
           "relation": "isSupplementTo",
-          "identifier": "10.5281/zenodo.18103329",
+          "identifier": "10.5281/zenodo.25501461",
           "scheme": "doi"
+        },
+        {
+          "relation": "references",
+          "identifier": "10.5281/zenodo.25212166",
+          "scheme": "doi"
+        },
+        {
+          "relation": "references",
+          "identifier": "10.5281/zenodo.25036327",
+          "scheme": "doi"
+        },
+        {
+          "relation": "references",
+          "identifier": "https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit",
+          "scheme": "url"
         }
       ],
       "version_policy": "version-update"
