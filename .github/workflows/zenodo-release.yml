@@ -1,0 +1,175 @@
+name: Zenodo release
+
+# Deposit a new version of an existing Zenodo record, from this repository.
+# Manual dispatch only — nothing here runs on a push, a tag, or a schedule.
+#
+# How the files travel: the release files are committed first, under
+#   releases/incoming/<record-id>/
+# and this workflow prepares the plan from exactly those bytes. This is a
+# public repository, so a committed file is public from the moment it is
+# pushed, before Zenodo ever sees it. Stage files only when the author is
+# ready for them to be seen.
+#
+# The gates, all of them, before anything is deposited:
+#   1. dry_run must be set to false (it defaults to true),
+#   2. author_approval must be set to true (publication decisions are
+#      T. Abram's alone),
+#   3. the ZENODO_TOKEN repository secret must exist,
+#   4. the manifest must validate against live Zenodo first, so a release
+#      is never stacked on drift,
+#   5. the tool re-checks every file hash and refuses a stale plan.
+# A dry run needs no secret and sends nothing; it prints the exact calls a
+# real run would make. Publishing on Zenodo is one-way.
+
+on:
+  workflow_dispatch:
+    inputs:
+      record_id:
+        description: "Manifest record to release a new version of"
+        required: true
+        type: choice
+        options:
+          - monograph
+          - paper1
+          - paper2
+          - master-equations
+      version:
+        description: "Version string Zenodo will carry (for example 2026.12.22)"
+        required: true
+        type: string
+      publication_date:
+        description: "Publication date YYYY-MM-DD (blank: today in America/Detroit)"
+        required: false
+        type: string
+        default: ""
+      pages:
+        description: "Page count of the deposited file (blank if not applicable)"
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        description: "Dry run: plan and print everything, deposit nothing"
+        required: true
+        type: boolean
+        default: true
+      author_approval:
+        description: "T. Abram has explicitly approved this exact release"
+        required: true
+        type: boolean
+        default: false
+      draft_only:
+        description: "Real run, but stop at an unpublished draft for inspection"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zenodo-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RECORD_ID: ${{ inputs.record_id }}
+      VERSION: ${{ inputs.version }}
+      PUBLICATION_DATE: ${{ inputs.publication_date }}
+      PAGES: ${{ inputs.pages }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      AUTHOR_APPROVAL: ${{ inputs.author_approval }}
+      DRAFT_ONLY: ${{ inputs.draft_only }}
+    steps:
+      - name: Refuse a real publish without the author's approval
+        if: inputs.dry_run == false && inputs.author_approval != true
+        run: |
+          echo "::error title=No author approval::A real Zenodo publish was requested without author_approval. Publication decisions are T. Abram's alone. Nothing was deposited."
+          exit 1
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Manifest must agree with Zenodo before a release is stacked on it
+        run: python3 tools/gth_releases.py validate
+
+      - name: Prepare the plan from the committed incoming files
+        run: |
+          incoming="releases/incoming/${RECORD_ID}"
+          if [ ! -d "$incoming" ]; then
+            echo "::error title=No incoming files::$incoming does not exist. Commit the release files there first (see RELEASES.md)."
+            exit 1
+          fi
+          date_value="$PUBLICATION_DATE"
+          if [ -z "$date_value" ]; then
+            date_value="$(TZ=America/Detroit date +%F)"
+          fi
+          args=(prepare "$RECORD_ID" --dir "$incoming"
+                --version "$VERSION" --date "$date_value"
+                --plan release-plan.json)
+          if [ -n "$PAGES" ]; then
+            args+=(--pages "$PAGES")
+          fi
+          python3 tools/gth_releases.py "${args[@]}"
+
+      - name: Dry run (nothing is sent, no secret is used)
+        if: inputs.dry_run == true
+        run: python3 tools/gth_releases.py publish --plan release-plan.json
+
+      - name: Deposit the new version on Zenodo
+        if: inputs.dry_run == false
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+        run: |
+          if [ -z "$ZENODO_TOKEN" ]; then
+            echo "::error title=No Zenodo token::The ZENODO_TOKEN repository secret is not set. RELEASES.md has the one setup step. Nothing was deposited."
+            exit 1
+          fi
+          args=(publish --plan release-plan.json --publish
+                --i-have-author-approval --result release-result.json)
+          if [ "$DRAFT_ONLY" = "true" ]; then
+            args+=(--draft-only)
+          else
+            args+=(--write-manifest)
+          fi
+          python3 tools/gth_releases.py "${args[@]}"
+
+      - name: Regenerate the landing page and README from the new manifest
+        if: inputs.dry_run == false && inputs.draft_only == false
+        run: |
+          python3 tools/gth_releases.py validate --offline
+          python3 tools/gth_releases.py generate
+          python3 tools/gth_releases.py generate --check
+
+      - name: Commit the new record back to this repository
+        if: inputs.dry_run == false && inputs.draft_only == false
+        run: |
+          doi="$(python3 -c 'import json; print(json.load(open("release-result.json"))["doi"])')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add releases.json index.html README.md
+          if git diff --cached --quiet; then
+            echo "::error title=Nothing to commit::Zenodo published $doi but the manifest did not change. Fix releases.json by hand now; the repository is drifting."
+            exit 1
+          fi
+          git commit -m "Release ${RECORD_ID} ${VERSION}: ${doi}"
+          git push
+          echo "Published ${doi} and committed the manifest."
+          echo "Still to do, together with this version: the GitHub release"
+          echo "mirror (releases/<date>/ plus a releases/<date> tag) and"
+          echo "clearing releases/incoming/${RECORD_ID}/. See RELEASES.md."
+
+      - name: Keep the plan and the result with the run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zenodo-release-${{ inputs.record_id }}-${{ inputs.version }}
+          path: |
+            release-plan.json
+            release-result.json
+          if-no-files-found: ignore

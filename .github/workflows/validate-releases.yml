@@ -1,0 +1,55 @@
+name: Validate releases
+
+# The manifest is the source of truth, and Zenodo is the record. Every push
+# and pull request proves the two still agree and that the landing page and
+# README still match the manifest. Public Zenodo reads need no secret.
+#
+# Failure kinds stay distinct, on purpose:
+#   exit 1  drift or a broken manifest — a real problem in this repository
+#   exit 3  Zenodo or the network did not answer — nothing was verified,
+#           and the right response is to re-run, not to edit the manifest
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-releases-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Offline tests for the release tool
+        run: python3 tools/test_gth_releases.py
+
+      - name: Manifest schema and rules (offline)
+        run: python3 tools/gth_releases.py validate --offline
+
+      - name: Manifest against live Zenodo
+        run: |
+          set +e
+          python3 tools/gth_releases.py validate
+          code=$?
+          set -e
+          if [ "$code" -eq 3 ]; then
+            echo "::error title=Zenodo unavailable::The Zenodo API did not answer, so the manifest is unverified. This is not drift. Re-run this workflow when the API is back; do not edit releases.json to make it pass."
+          elif [ "$code" -ne 0 ]; then
+            echo "::error title=Release drift::releases.json and Zenodo disagree, or the manifest is invalid. The log above names every difference. See RELEASES.md, 'When validation says drift'."
+          fi
+          exit "$code"
+
+      - name: Landing page and README match the manifest
+        run: python3 tools/gth_releases.py generate --check

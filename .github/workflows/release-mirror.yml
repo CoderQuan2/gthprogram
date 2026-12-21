@@ -1,0 +1,113 @@
+name: Release mirror
+
+# Every Zenodo version ships together with a GitHub release. The mirror is
+# a directory in this repository plus a tag:
+#
+#   releases/2026-12-20/Geotopological-Hydrodynamics-Monograph-2026-12-14.pdf
+#   releases/2026-12-20/RELEASE-NOTES.md
+#   tag: releases/2026-12-20
+#
+# Pushing a tag that matches releases/* creates the GitHub release from
+# that directory: the notes file becomes the release notes, its first
+# heading becomes the title, and every PDF (plus any .zip, .tar.gz, .md5 or
+# .sha256 beside them) is attached. The workflow can also be dispatched by
+# hand with an existing tag, which is how a mirror is repaired.
+#
+# Idempotent: if the release already exists, its title and notes are
+# updated and the assets are re-uploaded over the old ones. Running it twice
+# leaves one release, not two. It uses only the built-in GITHUB_TOKEN.
+
+on:
+  push:
+    tags:
+      - "releases/*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to mirror (for example releases/2026-12-20)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-mirror-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check the tag shape
+        run: |
+          case "$TAG" in
+            releases/*) ;;
+            *)
+              echo "::error title=Not a release tag::'$TAG' does not match releases/<name>."
+              exit 1
+              ;;
+          esac
+          suffix="${TAG#releases/}"
+          if ! printf '%s' "$suffix" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]*$'; then
+            echo "::error title=Unsafe release name::'$suffix' is not a plain directory name."
+            exit 1
+          fi
+          if [ "$suffix" = "incoming" ]; then
+            echo "::error title=Incoming is not a release::releases/incoming holds staged files, never a published mirror."
+            exit 1
+          fi
+          echo "SUFFIX=$suffix" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Create or update the GitHub release
+        run: |
+          dir="releases/${SUFFIX}"
+          if [ ! -d "$dir" ]; then
+            echo "::error title=No release directory::$dir does not exist at tag $TAG. Commit the mirror files there, then move the tag or dispatch this workflow again."
+            exit 1
+          fi
+          notes="$dir/RELEASE-NOTES.md"
+          if [ ! -f "$notes" ]; then
+            echo "::error title=No release notes::$notes does not exist. A release without notes that name its DOIs is not a mirror."
+            exit 1
+          fi
+
+          # Title: the notes file's first heading, else a plain default.
+          title="$(sed -n 's/^# \{1,\}//p' "$notes" | head -n 1)"
+          if [ -z "$title" ]; then
+            title="Geotopological Hydrodynamics — ${SUFFIX}"
+          fi
+
+          # Assets: the deposited files and any checksum or archive beside
+          # them. The notes themselves are the release body, not an asset.
+          assets=()
+          while IFS= read -r -d '' file; do
+            assets+=("$file")
+          done < <(find "$dir" -maxdepth 1 -type f \
+                     \( -iname '*.pdf' -o -iname '*.zip' -o -iname '*.tar.gz' \
+                        -o -iname '*.md5' -o -iname '*.sha256' \) -print0 | sort -z)
+          if [ "${#assets[@]}" -eq 0 ]; then
+            echo "::warning title=No assets::No PDF or archive in $dir; the release will carry notes only."
+          fi
+          printf 'Tag:    %s\nTitle:  %s\nAssets: %s\n' \
+            "$TAG" "$title" "${assets[*]:-none}"
+
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists; updating it in place."
+            gh release edit "$TAG" --title "$title" --notes-file "$notes"
+            if [ "${#assets[@]}" -gt 0 ]; then
+              gh release upload "$TAG" "${assets[@]}" --clobber
+            fi
+          else
+            gh release create "$TAG" "${assets[@]}" \
+              --title "$title" --notes-file "$notes" --verify-tag
+          fi
+          gh release view "$TAG" --json url --jq '"Release: " + .url'
