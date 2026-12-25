@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "kind": "zenodo-new-version",
+  "record_id": "master-equations",
+  "label": "Master Equations",
+  "concept_doi": "10.5281/zenodo.25466662",
+  "concept_record_id": 25466662,
+  "new_version_of": {
+    "record_id": 25501717,
+    "doi": "10.5281/zenodo.25501717"
+  },
+  "version_policy": "version-update",
+  "version": "2026.12.25",
+  "version_number": 3,
+  "publication_date": "2026-12-25",
+  "pages": 24,
+  "title": "Geotopological Hydrodynamics: Master Equations",
+  "summary": "The programme's single equation reference, supplement to the monograph: the fundamental action, parameter census, two-fluid equations and screening, sound speeds, vortex and hadronic sectors, structural theorems, explicit non-claims, and errata.",
+  "description": null,
+  "relations": [
+    {
+      "relation": "isSupplementTo",
+      "identifier": "10.5281/zenodo.25501461",
+      "scheme": "doi"
+    },
+    {
+      "relation": "references",
+      "identifier": "10.5281/zenodo.25212166",
+      "scheme": "doi"
+    },
+    {
+      "relation": "references",
+      "identifier": "10.5281/zenodo.25036327",
+      "scheme": "doi"
+    },
+    {
+      "relation": "references",
+      "identifier": "https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit",
+      "scheme": "url"
+    }
+  ],
+  "files": [
+    {
+      "name": "Geotopological-Hydrodynamics-Master-Equations-2026-12-25.pdf",
+      "size": 388420,
+      "md5": "f56a46334b970fc16eedd3eeaf11878d",
+      "sha256": "7d37f5dc3e55338f5a289be53cc4d2e95239ae015a02c63db1822034cd41b5a4",
+      "path": "releases/incoming/master-equations/Geotopological-Hydrodynamics-Master-Equations-2026-12-25.pdf"
+    }
+  ],
+  "screening": {
+    "hard_failures": [],
+    "warnings": [],
+    "limit": "File names and text inputs were screened. The inside of a PDF was not: read the deposited files before approving a release."
+  },
+  "steps": [
+    "Confirm the manifest record is still Zenodo's latest version.",
+    "Create a new-version draft of the existing record (never a new record).",
+    "Remove the inherited files from the draft and upload the files above, verifying each MD5 Zenodo returns.",
+    "Update the draft metadata: title, version, publication date, cross-links; keep everything else as inherited.",
+    "Publish the draft. Zenodo mints the new version DOI.",
+    "Write the new DOI into releases.json, regenerate the landing page and README, and ship the GitHub release together with it."
+  ]
+}

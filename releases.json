@@ -226,7 +226,21 @@
           "scheme": "url"
         }
       ],
-      "version_policy": "version-update"
+      "version_policy": "version-update",
+      "pending_release": {
+        "version": "2026.12.25",
+        "version_number": 3,
+        "publication_date": "2026-12-25",
+        "pages": 24,
+        "files": [
+          {
+            "name": "Geotopological-Hydrodynamics-Master-Equations-2026-12-25.pdf",
+            "size": 388420,
+            "md5": "f56a46334b970fc16eedd3eeaf11878d",
+            "sha256": "7d37f5dc3e55338f5a289be53cc4d2e95239ae015a02c63db1822034cd41b5a4"
+          }
+        ]
+      }
     }
   ],
   "repositories": [
