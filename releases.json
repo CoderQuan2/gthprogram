@@ -187,21 +187,22 @@
       "concept_record_id": 25466662,
       "license": "cc-by-4.0",
       "current": {
-        "doi": "10.5281/zenodo.25501717",
-        "record_id": 25501717,
-        "version": "2026.12.21",
-        "version_number": 2,
-        "publication_date": "2026-12-21",
-        "pages": 26,
+        "doi": "10.5281/zenodo.25633517",
+        "record_id": 25633517,
+        "version": "2026.12.25",
+        "version_number": 3,
+        "publication_date": "2026-12-25",
+        "pages": 25,
         "files": [
           {
-            "name": "Geotopological-Hydrodynamics-Master-Equations-2026-12-21.pdf",
-            "size": 385436,
-            "md5": "861429beafa841256b1606a94a9e4043"
+            "name": "Geotopological-Hydrodynamics-Master-Equations-2026-12-25.pdf",
+            "size": 393386,
+            "md5": "4d883759d659eceb4808dfceea5c143c"
           }
         ]
       },
       "previous_dois": [
+        "10.5281/zenodo.25501717",
         "10.5281/zenodo.25466663"
       ],
       "relations": [
@@ -226,21 +227,7 @@
           "scheme": "url"
         }
       ],
-      "version_policy": "version-update",
-      "pending_release": {
-        "version": "2026.12.25",
-        "version_number": 3,
-        "publication_date": "2026-12-25",
-        "pages": 25,
-        "files": [
-          {
-            "name": "Geotopological-Hydrodynamics-Master-Equations-2026-12-25.pdf",
-            "size": 393386,
-            "md5": "4d883759d659eceb4808dfceea5c143c",
-            "sha256": "d32adcf3164679238a2db4158a6955ee9df44f7026541e6c8bdd82d39347a142"
-          }
-        ]
-      }
+      "version_policy": "version-update"
     }
   ],
   "repositories": [
@@ -261,7 +248,7 @@
     }
   ],
   "verified": {
-    "at": "2026-12-21",
-    "source": "Public Zenodo API; local file checksums matched to Zenodo; page counts from the deposited PDFs."
+    "at": "2026-12-25",
+    "source": "Version 2026.12.25 of the Master Equations was deposited on Zenodo outside this tool and the minted DOI was recorded in the manifest by hand, in the shape the tool itself writes; the live validation below is the check that the manifest and Zenodo agree."
   }
 }

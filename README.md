@@ -12,7 +12,7 @@
 [Monograph](https://doi.org/10.5281/zenodo.25501461) ·
 [Paper 1](https://doi.org/10.5281/zenodo.25212166) ·
 [Paper 2](https://doi.org/10.5281/zenodo.25036327) ·
-[Master Equations](https://doi.org/10.5281/zenodo.25501717) ·
+[Master Equations](https://doi.org/10.5281/zenodo.25633517) ·
 [Audit suite](https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit) ·
 [SPARC benchmark](https://github.com/CoderQuan2/gth-sparc-benchmark)**
 
@@ -77,7 +77,7 @@ page and the record ever disagree, the build fails.
 | Monograph | Geotopological Hydrodynamics | [10.5281/zenodo.25501461](https://doi.org/10.5281/zenodo.25501461) | [10.5281/zenodo.18103329](https://doi.org/10.5281/zenodo.18103329) | 2026-12-21 | 46 | 108 |
 | Paper 1 | A Ghost-Free Dilogarithm QUMOND and Biharmonic Viscoelastic Effective Field Theory for Galactic Dynamics: SPARC 175, Fast-Bar Retention, and Pre-Registered Euclid/Rubin Lensing Tests | [10.5281/zenodo.25212166](https://doi.org/10.5281/zenodo.25212166) | [10.5281/zenodo.24958873](https://doi.org/10.5281/zenodo.24958873) | 2026-12-14 | 5 | 3 |
 | Paper 2 | Cubic Brazovskii Necessity, Onsager-Feynman Circulation Viscosity, and Self-Auditing Closure in a 5D Bosonic Supersolid Effective Field Theory | [10.5281/zenodo.25036327](https://doi.org/10.5281/zenodo.25036327) | [10.5281/zenodo.24958940](https://doi.org/10.5281/zenodo.24958940) | 2026-12-10 | 3 | 2 |
-| Master Equations | Geotopological Hydrodynamics: Master Equations | [10.5281/zenodo.25501717](https://doi.org/10.5281/zenodo.25501717) | [10.5281/zenodo.25466662](https://doi.org/10.5281/zenodo.25466662) | 2026-12-21 | 2 | 26 |
+| Master Equations | Geotopological Hydrodynamics: Master Equations | [10.5281/zenodo.25633517](https://doi.org/10.5281/zenodo.25633517) | [10.5281/zenodo.25466662](https://doi.org/10.5281/zenodo.25466662) | 2026-12-25 | 3 | 25 |
 <!-- RELEASES:TABLE:END -->
 
 <img src="assets/program-map.svg" alt="The works and the code that checks them" width="100%">
@@ -186,8 +186,8 @@ Cite the version you used, or the concept DOI for the work as a whole.
   title        = {Geotopological Hydrodynamics: Master Equations},
   year         = {2026},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25501717},
-  url          = {https://doi.org/10.5281/zenodo.25501717},
+  doi          = {10.5281/zenodo.25633517},
+  url          = {https://doi.org/10.5281/zenodo.25633517},
   note         = {Supplement to the monograph}
 }
 ```

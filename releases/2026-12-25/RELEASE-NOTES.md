@@ -11,6 +11,7 @@ By T. Abram.
 - The horizon boundary term enters linearly in the expansion rate, so the galactic acceleration scale grows in direct proportion to it, reaching 3.56 × 10⁻¹⁰ m/s² at redshift two; quadratic scaling of the bulk modulus with the expansion rate is excluded by high-redshift galactic rotation and by the cosmic microwave background. In the pairing sector, the factor two-thirds denotes strictly the pair-wavefunction angular weight; the Fierz-complete vector gap-equation kernel ratio is repulsive, at minus two-thirds, with pairing coupling 0.010934.
 - The fundamental action is presented in its seven-active-sector form: the gravitational, order-parameter, elastic, fermion, dark gauge, Chern–Simons, and horizon boundary sectors. The topological sector is dormant, and the legacy seed term is removed. The fermion kinetic term and the four-fermion term are printed once, in the fermion sector, where the dark-gauged derivative is defined; the dark sector stands as the gauge sector. The printed action matches the action the programme's computations have used throughout.
 
+- This version: https://doi.org/10.5281/zenodo.25633517
 - This version supersedes: https://doi.org/10.5281/zenodo.25501717
 - All versions: https://doi.org/10.5281/zenodo.25466662
 - Previous version: https://doi.org/10.5281/zenodo.25466663
