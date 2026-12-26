@@ -52,7 +52,7 @@
       "relations": [
         {
           "relation": "isSupplementedBy",
-          "identifier": "https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit",
+          "identifier": "https://github.com/CoderQuan2/gthprogram",
           "scheme": "url"
         },
         {
@@ -105,7 +105,7 @@
       "relations": [
         {
           "relation": "isSupplementedBy",
-          "identifier": "https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit",
+          "identifier": "https://github.com/CoderQuan2/gthprogram",
           "scheme": "url"
         },
         {
@@ -155,7 +155,7 @@
       "relations": [
         {
           "relation": "isSupplementedBy",
-          "identifier": "https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit",
+          "identifier": "https://github.com/CoderQuan2/gthprogram",
           "scheme": "url"
         },
         {
@@ -223,8 +223,60 @@
         },
         {
           "relation": "references",
-          "identifier": "https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit",
+          "identifier": "https://github.com/CoderQuan2/gthprogram",
           "scheme": "url"
+        }
+      ],
+      "version_policy": "version-update"
+    },
+    {
+      "id": "pairing-note",
+      "kind": "paper",
+      "label": "Pairing-channel note",
+      "title": "The Angular Factor Between the Scalar and Vector Pairing Channels of a Single Contact Interaction",
+      "summary": "The pairing-channel note: for a single attractive contact interaction, the vector channel's pair susceptibility is exactly two thirds of the scalar channel's, so the vector channel's effective coupling carries the angular factor F = 2/3. The factor is a property of the pair wavefunctions, not of the interaction vertex, which is why no Fierz analysis of the vertex can contain it.",
+      "author": "T. Abram",
+      "concept_doi": "10.5281/zenodo.24085268",
+      "concept_record_id": 24085268,
+      "license": "cc-by-4.0",
+      "current": {
+        "doi": "10.5281/zenodo.24089125",
+        "record_id": 24089125,
+        "version": "1.1",
+        "version_number": 2,
+        "publication_date": "2026-11-09",
+        "pages": 6,
+        "files": [
+          {
+            "name": "angular-factor-abram.pdf",
+            "size": 240252,
+            "md5": "039f4a7b3f12e8bcec98ba2d1699b272"
+          },
+          {
+            "name": "angular-factor-abram.tex",
+            "size": 18111,
+            "md5": "13191d11a4847fceef78c7d625da2a58"
+          },
+          {
+            "name": "pair_wavefunction_verification.py",
+            "size": 5562,
+            "md5": "94acfa25dbea094fdc455cdb78a5a5ac"
+          },
+          {
+            "name": "README.md",
+            "size": 3361,
+            "md5": "d02103a6f6919f564f625dd40d8081db"
+          }
+        ]
+      },
+      "previous_dois": [
+        "10.5281/zenodo.24085269"
+      ],
+      "relations": [
+        {
+          "relation": "references",
+          "identifier": "10.5281/zenodo.25633517",
+          "scheme": "doi"
         }
       ],
       "version_policy": "version-update"
@@ -235,16 +287,6 @@
       "name": "gthprogram",
       "url": "https://github.com/CoderQuan2/gthprogram",
       "role": "Landing page and release control plane: this manifest, validation, generation, and release tooling."
-    },
-    {
-      "name": "geotopologicalhydrodynamics-audit",
-      "url": "https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit",
-      "role": "One-command verification suite, formal theorem core, and the public record of excluded results."
-    },
-    {
-      "name": "gth-sparc-benchmark",
-      "url": "https://github.com/CoderQuan2/gth-sparc-benchmark",
-      "role": "Benchmark that regenerates every quoted SPARC statistic under both stated protocols."
     }
   ],
   "verified": {

@@ -80,7 +80,7 @@ def sample_manifest() -> dict:
             },
         ],
         "repositories": [{"name": "audit", "role": "verification suite",
-                          "url": "https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit"}],
+                          "url": "https://github.com/CoderQuan2/gthprogram"}],
     }
 
 
@@ -399,10 +399,10 @@ class PrepareAndPublishTests(unittest.TestCase):
     def test_relations_merge_strips_scheme_and_keeps_inherited(self):
         merged = gth._merged_relations(
             [{"relation": "isSupplementedBy",
-              "identifier": "https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit",
+              "identifier": "https://github.com/CoderQuan2/gthprogram",
               "scheme": "url"}],
             [{"relation": "isSupplementedBy",
-              "identifier": "https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit",
+              "identifier": "https://github.com/CoderQuan2/gthprogram",
               "scheme": "url"},
              {"relation": "isSupplementTo",
               "identifier": "10.5281/zenodo.18103329", "scheme": "doi"}])

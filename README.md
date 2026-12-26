@@ -12,9 +12,7 @@
 [Monograph](https://doi.org/10.5281/zenodo.25501461) ·
 [Paper 1](https://doi.org/10.5281/zenodo.25212166) ·
 [Paper 2](https://doi.org/10.5281/zenodo.25036327) ·
-[Master Equations](https://doi.org/10.5281/zenodo.25633517) ·
-[Audit suite](https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit) ·
-[SPARC benchmark](https://github.com/CoderQuan2/gth-sparc-benchmark)**
+[Master Equations](https://doi.org/10.5281/zenodo.25633517)**
 
 </div>
 
@@ -78,6 +76,7 @@ page and the record ever disagree, the build fails.
 | Paper 1 | A Ghost-Free Dilogarithm QUMOND and Biharmonic Viscoelastic Effective Field Theory for Galactic Dynamics: SPARC 175, Fast-Bar Retention, and Pre-Registered Euclid/Rubin Lensing Tests | [10.5281/zenodo.25212166](https://doi.org/10.5281/zenodo.25212166) | [10.5281/zenodo.24958873](https://doi.org/10.5281/zenodo.24958873) | 2026-12-14 | 5 | 3 |
 | Paper 2 | Cubic Brazovskii Necessity, Onsager-Feynman Circulation Viscosity, and Self-Auditing Closure in a 5D Bosonic Supersolid Effective Field Theory | [10.5281/zenodo.25036327](https://doi.org/10.5281/zenodo.25036327) | [10.5281/zenodo.24958940](https://doi.org/10.5281/zenodo.24958940) | 2026-12-10 | 3 | 2 |
 | Master Equations | Geotopological Hydrodynamics: Master Equations | [10.5281/zenodo.25633517](https://doi.org/10.5281/zenodo.25633517) | [10.5281/zenodo.25466662](https://doi.org/10.5281/zenodo.25466662) | 2026-12-25 | 3 | 25 |
+| Pairing-channel note | The Angular Factor Between the Scalar and Vector Pairing Channels of a Single Contact Interaction | [10.5281/zenodo.24089125](https://doi.org/10.5281/zenodo.24089125) | [10.5281/zenodo.24085268](https://doi.org/10.5281/zenodo.24085268) | 2026-11-09 | 2 | 6 |
 <!-- RELEASES:TABLE:END -->
 
 <img src="assets/program-map.svg" alt="The works and the code that checks them" width="100%">
@@ -91,25 +90,14 @@ a new version on its Zenodo record.*
 Nothing here asks to be believed.
 
 ```bash
-# The one-command audit suite — every load-bearing number re-derived in public
-git clone https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit
-cd geotopologicalhydrodynamics-audit
-pip install numpy scipy sympy
-python3 run_all_audits.py
-```
-
-```bash
-# The SPARC benchmark — every quoted statistic regenerated under both stated protocols
-git clone https://github.com/CoderQuan2/gth-sparc-benchmark
-```
-
-```bash
 # This repository — prove the public record matches Zenodo, live
+git clone https://github.com/CoderQuan2/gthprogram
+cd gthprogram
 python3 tools/gth_releases.py validate
 ```
 
 If you find a mathematical error, a stability violation, or an empirical
-contradiction in any module, [open an issue](https://github.com/CoderQuan2/geotopologicalhydrodynamics-audit/issues)
+contradiction in any module, [open an issue](https://github.com/CoderQuan2/gthprogram/issues)
 with a minimal reproducible script. Verified exclusions are entered in the
 public record permanently, with credit. Two falsifiers are already registered
 against 2026–2030 data. The theory intends to be tested, not admired.
