@@ -1,3 +1,8 @@
+import GTH.Potential.Convexity
+import GTH.Variational.FaddeevBound
+import GTH.Algebra.Invariants
+import GTH.Topology.Helicity
+
 /-!
 # GTH/Audit.lean
 
@@ -11,11 +16,6 @@ Expected CI axiom allowlist (verified by `scripts/verify_axioms.py`):
   `[propext, Classical.choice, Quot.sound]`
 Zero `sorryAx`, zero custom `axiom` declarations permitted.
 -/
-
-import GTH.Potential.Convexity
-import GTH.Variational.FaddeevBound
-import GTH.Algebra.Invariants
-import GTH.Topology.Helicity
 
 -- 1. Potential / Convexity (Monograph Eqs. (2.4), (2.5), (2.7), (1.45)–(1.47) + structural extension)
 #print axioms GTH.Potential.hasDerivAt_V_sub

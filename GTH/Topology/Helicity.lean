@@ -1,3 +1,6 @@
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.MeasureTheory.Integral.Bochner
+
 /-!
 # GTH/Topology/Helicity.lean
 
@@ -13,9 +16,6 @@ Concise structural blueprint for:
 
 Zero `sorry`, zero custom `axiom` declarations.
 -/
-
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.MeasureTheory.Integral.Bochner
 
 namespace GTH.Topology
 

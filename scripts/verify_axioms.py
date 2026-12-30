@@ -20,6 +20,7 @@ import sys
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 LEAN_FILES = [
+    "GTH.lean",
     "GTH/Potential/Convexity.lean",
     "GTH/Variational/FaddeevBound.lean",
     "GTH/Algebra/Invariants.lean",
@@ -72,6 +73,58 @@ def check_delimiters(text: str, path: str) -> list[str]:
     return errs
 
 
+def check_import_order(raw: str, path: str) -> list[str]:
+    """Fail if any Lean 4 module docstring (`/-!`), doc comment (`/--`), or
+    non-comment token appears before an `import` line."""
+    errs: list[str] = []
+    i = 0
+    n = len(raw)
+    seen_non_import = False
+    while i < n:
+        ch = raw[i]
+        if ch in " \t\r\n":
+            i += 1
+            continue
+        if raw[i : i + 2] == "--":
+            nl = raw.find("\n", i)
+            i = n if nl == -1 else nl + 1
+            continue
+        if raw[i : i + 2] == "/-":
+            # In Lean 4, `/-!` and `/--` are NOT allowed before `import`.
+            is_doc = raw[i : i + 3] in ("/-!", "/--")
+            line_no = raw[:i].count("\n") + 1
+            depth = 1
+            i += 2
+            while i < n and depth > 0:
+                if raw[i : i + 2] == "/-":
+                    depth += 1
+                    i += 2
+                elif raw[i : i + 2] == "-/":
+                    depth -= 1
+                    i += 2
+                else:
+                    i += 1
+            if is_doc:
+                seen_non_import = True
+                # Only report if an import follows later
+                if re.search(r"^\s*import\s+", raw[i:], re.MULTILINE):
+                    errs.append(f"{path}:{line_no}: doc comment before `import` (move after imports)")
+            continue
+        # At start of a code line
+        line_end = raw.find("\n", i)
+        line_end = n if line_end == -1 else line_end
+        line = raw[i:line_end]
+        line_no = raw[:i].count("\n") + 1
+        if re.match(r"import\s+", line):
+            if seen_non_import:
+                errs.append(f"{path}:{line_no}: `import` must appear before all commands/docstrings")
+            i = line_end + 1
+            continue
+        seen_non_import = True
+        i = line_end + 1
+    return errs
+
+
 def run_static_checks(root: pathlib.Path) -> tuple[bool, list[str]]:
     errors: list[str] = []
     declared_theorems: list[str] = []
@@ -84,6 +137,9 @@ def run_static_checks(root: pathlib.Path) -> tuple[bool, list[str]]:
             continue
         raw = p.read_text(encoding="utf-8")
         code = strip_lean_comments(raw)
+
+        # Lean 4 import ordering (forbid `/-!`, `/--`, or commands before `import`)
+        errors.extend(check_import_order(raw, rel))
 
         # Delimiter balance
         errors.extend(check_delimiters(code, rel))
@@ -100,7 +156,7 @@ def run_static_checks(root: pathlib.Path) -> tuple[bool, list[str]]:
                 errors.append(f"{rel}:{line_no}: forbidden {label}")
 
         # Collect theorems/lemmas & `#print axioms`
-        if rel != "GTH/Audit.lean":
+        if rel not in ("GTH.lean", "GTH/Audit.lean"):
             ns_match = re.search(r"^\s*namespace\s+([\w.]+)", code, re.MULTILINE)
             ns = ns_match.group(1) if ns_match else ""
             for m in re.finditer(r"^\s*theorem\s+(\w+)", code, re.MULTILINE):

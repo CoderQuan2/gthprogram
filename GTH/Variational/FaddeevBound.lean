@@ -1,3 +1,7 @@
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.MeanInequalities
+import Mathlib.MeasureTheory.Integral.MeanInequalities
+
 /-!
 # GTH/Variational/FaddeevBound.lean
 
@@ -30,10 +34,6 @@ Contents (zero `sorry`, zero custom `axiom` declarations):
    All analytic estimates are packaged explicitly inside `FaddeevAnalyticHypotheses`
    (no silent `axiom` disguises), and `vakulenko_kapitansky_bound` is proved cleanly.
 -/
-
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.MeasureTheory.Integral.MeanInequalities
 
 open Real
 

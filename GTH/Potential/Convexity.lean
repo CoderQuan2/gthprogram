@@ -1,3 +1,7 @@
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+
 /-!
 # GTH/Potential/Convexity.lean
 
@@ -31,10 +35,6 @@ admissible sub-critical density domain `D(α, κ) = [0, 1 / (2 * α * κ))`:
 Verification status: zero `sorry`, zero custom `axiom` declarations.
 Requires local `lean` / `lake` kernel compilation against Mathlib4.
 -/
-
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 open Real Set
 

@@ -1,3 +1,7 @@
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+
 /-!
 # GTH/Algebra/Invariants.lean
 
@@ -12,10 +16,6 @@ equation citations on each theorem.
 Verification status: zero `sorry`, zero custom `axiom` declarations.
 Requires local `lean` / `lake` kernel compilation against Mathlib4.
 -/
-
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
 
 namespace GTH.Algebra
 
