@@ -67,7 +67,9 @@ theorem fluidHelicity_smul (p : BiotSavartPair) (c : ℝ) :
     funext x
     rw [real_inner_smul_left, real_inner_smul_right]
     ring
-  rw [h, MeasureTheory.integral_const_mul]
+  rw [h]
+  simpa [smul_eq_mul] using
+    (MeasureTheory.integral_smul (μ := p.μ) (c ^ 2) (fun x : Vec3 => inner (𝕜 := ℝ) (p.u x) (p.ω x)))
 
 /-- Abstract Călugăreanu–White–Fuller framed-line data (Monograph Appendix H.2, Eq. (H.1)):
 `Lk(K_n) = Tw(K_n) + Wr(K_n) = N_n ∈ ℤ`. -/
@@ -79,6 +81,7 @@ structure FramedKnotData where
 
 /-- Twist–writhe exchange conservation for a fixed linking integer `N_n ∈ ℤ`:
 if two configurations share `lk`, then `ΔTw = -ΔWr`. -/
+omit [MeasurableSpace Vec3] in
 theorem twist_writhe_exchange (k₁ k₂ : FramedKnotData) (hlk : k₁.lk = k₂.lk) :
     k₂.tw - k₁.tw = -(k₂.wr - k₁.wr) := by
   have h1 := k₁.cwf_identity
