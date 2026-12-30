@@ -25,6 +25,8 @@ abbrev Vec3 := EuclideanSpace ℝ (Fin 3)
 /-- A 3D vector field `u : ℝ³ → ℝ³`. -/
 abbrev VecField := Vec3 → Vec3
 
+variable [MeasurableSpace Vec3]
+
 /-- Abstract smooth divergence-free velocity/vorticity pair connected by the
 3D Biot–Savart law `ω = ∇ × u` and `∇ · u = 0`, `∇ · ω = 0`. -/
 structure BiotSavartPair where
@@ -53,7 +55,7 @@ theorem fluidHelicity_neg_neg (p : BiotSavartPair) :
     ∫ x : Vec3, inner (𝕜 := ℝ) (-(p.u x)) (-(p.ω x)) ∂p.μ = fluidHelicity p := by
   unfold fluidHelicity
   congr 1
-  ext x
+  funext x
   simp [inner_neg_left, inner_neg_right]
 
 /-- Amplitude scaling: `ℋ(c • u, c • ω) = c² * ℋ(u, ω)`. -/
@@ -62,8 +64,8 @@ theorem fluidHelicity_smul (p : BiotSavartPair) (c : ℝ) :
   unfold fluidHelicity
   have h : (fun x : Vec3 => inner (𝕜 := ℝ) (c • p.u x) (c • p.ω x)) =
       (fun x : Vec3 => c ^ 2 * inner (𝕜 := ℝ) (p.u x) (p.ω x)) := by
-    ext x
-    simp [inner_smul_left, inner_smul_right]
+    funext x
+    rw [real_inner_smul_left, real_inner_smul_right]
     ring
   rw [h, MeasureTheory.integral_const_mul]
 

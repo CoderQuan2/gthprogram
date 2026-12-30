@@ -132,11 +132,9 @@ theorem strong_coupling_algebraic (δ_loop : ℚ) :
 Source: standard 3D isotropic elasticity evaluated at Monograph Table 7.1 `K/G_shear = 15/8`. -/
 theorem isotropic_young_modulus_ratio (G : ℚ) (hG : G ≠ 0) :
     (9 * ((15 / 8 : ℚ) * G) * G) / (3 * ((15 / 8 : ℚ) * G) + G) = (135 / 53 : ℚ) * G := by
-  have hden : 3 * ((15 / 8 : ℚ) * G) + G ≠ 0 := by
-    have hsimp : 3 * ((15 / 8 : ℚ) * G) + G = (53 / 8 : ℚ) * G := by ring
-    rw [hsimp]
-    exact mul_ne_zero (by norm_num) hG
-  field_simp [hden]
+  have hden : 3 * ((15 / 8 : ℚ) * G) + G = (53 / 8 : ℚ) * G := by ring
+  rw [hden]
+  field_simp [hG]
   ring
 
 end GTH.Algebra
