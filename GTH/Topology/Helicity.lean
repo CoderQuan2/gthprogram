@@ -39,16 +39,18 @@ structure BiotSavartPair where
   div_free_ω : Prop
   /-- Curl / Biot–Savart relation `ω = ∇ × u`. -/
   is_curl : Prop
-  /-- Integrability of the helicity density `x ↦ ⟪u x, ω x⟫_ℝ` on `ℝ³`. -/
-  helicity_integrable : MeasureTheory.Integrable (fun x => inner (𝕜 := ℝ) (u x) (ω x))
+  /-- Measure on `ℝ³` used for the helicity integral (e.g. Lebesgue volume). -/
+  μ : MeasureTheory.Measure Vec3
+  /-- Integrability of the helicity density `x ↦ ⟪u x, ω x⟫_ℝ` with respect to `μ`. -/
+  helicity_integrable : MeasureTheory.Integrable (fun x => inner (𝕜 := ℝ) (u x) (ω x)) μ
 
-/-- **Fluid Helicity**: `ℋ(u, ω) = ∫_{ℝ³} u(x) · ω(x) dx`. -/
+/-- **Fluid Helicity**: `ℋ(u, ω) = ∫_{ℝ³} u(x) · ω(x) dμ`. -/
 noncomputable def fluidHelicity (p : BiotSavartPair) : ℝ :=
-  ∫ x : Vec3, inner (𝕜 := ℝ) (p.u x) (p.ω x)
+  ∫ x : Vec3, inner (𝕜 := ℝ) (p.u x) (p.ω x) ∂p.μ
 
 /-- Reversing both velocity and vorticity leaves `fluidHelicity` invariant. -/
 theorem fluidHelicity_neg_neg (p : BiotSavartPair) :
-    ∫ x : Vec3, inner (𝕜 := ℝ) (-(p.u x)) (-(p.ω x)) = fluidHelicity p := by
+    ∫ x : Vec3, inner (𝕜 := ℝ) (-(p.u x)) (-(p.ω x)) ∂p.μ = fluidHelicity p := by
   unfold fluidHelicity
   congr 1
   ext x
@@ -56,7 +58,7 @@ theorem fluidHelicity_neg_neg (p : BiotSavartPair) :
 
 /-- Amplitude scaling: `ℋ(c • u, c • ω) = c² * ℋ(u, ω)`. -/
 theorem fluidHelicity_smul (p : BiotSavartPair) (c : ℝ) :
-    ∫ x : Vec3, inner (𝕜 := ℝ) (c • p.u x) (c • p.ω x) = c ^ 2 * fluidHelicity p := by
+    ∫ x : Vec3, inner (𝕜 := ℝ) (c • p.u x) (c • p.ω x) ∂p.μ = c ^ 2 * fluidHelicity p := by
   unfold fluidHelicity
   have h : (fun x : Vec3 => inner (𝕜 := ℝ) (c • p.u x) (c • p.ω x)) =
       (fun x : Vec3 => c ^ 2 * inner (𝕜 := ℝ) (p.u x) (p.ω x)) := by

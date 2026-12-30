@@ -60,7 +60,7 @@ theorem jacobian_nullspace_e1_e2 :
 Source: Monograph §7.2 Eq. (7.5), Table 7.1. -/
 theorem shear_bulk_ratio_15_8 (G : ℚ) (hG : G ≠ 0) :
     ((15 / 8 : ℚ) * G) / G = 15 / 8 ∧ G / ((15 / 8 : ℚ) * G) = 8 / 15 := by
-  constructor <;> field_simp [hG]
+  constructor <;> (field_simp [hG]; ring)
 
 /-- 5. **Triangular-star density-wave saturation amplitude**: `(δn / n̄)²_c = 3 / 50 = 0.060`.
 (Recorded strictly as a computed number within the functional; closes the
@@ -132,7 +132,11 @@ theorem strong_coupling_algebraic (δ_loop : ℚ) :
 Source: standard 3D isotropic elasticity evaluated at Monograph Table 7.1 `K/G_shear = 15/8`. -/
 theorem isotropic_young_modulus_ratio (G : ℚ) (hG : G ≠ 0) :
     (9 * ((15 / 8 : ℚ) * G) * G) / (3 * ((15 / 8 : ℚ) * G) + G) = (135 / 53 : ℚ) * G := by
-  field_simp [hG]
+  have hden : 3 * ((15 / 8 : ℚ) * G) + G ≠ 0 := by
+    have hsimp : 3 * ((15 / 8 : ℚ) * G) + G = (53 / 8 : ℚ) * G := by ring
+    rw [hsimp]
+    exact mul_ne_zero (by norm_num) hG
+  field_simp [hden]
   ring
 
 end GTH.Algebra

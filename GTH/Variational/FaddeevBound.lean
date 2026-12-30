@@ -134,6 +134,7 @@ theorem virial_am_gm_step {E2 E4 R : ℝ}
     congr 1
     have hRne : R ≠ 0 := ne_of_gt hR
     field_simp [hRne]
+    ring
   nlinarith
 
 /-- Exact attainment of the virial minimum at `R* = √(E_4 / E_2)`. -/
@@ -144,14 +145,18 @@ theorem virial_am_gm_attainment {E2 E4 : ℝ} (hE2 : 0 < E2) (hE4 : 0 < E4) :
   have hR_pos : 0 < Real.sqrt (E4 / E2) := Real.sqrt_pos.mpr (div_pos hE4 hE2)
   have hR_ne : Real.sqrt (E4 / E2) ≠ 0 := ne_of_gt hR_pos
   have h1 : Real.sqrt (E4 / E2) * E2 = Real.sqrt (E2 * E4) := by
-    rw [show E2 = Real.sqrt (E2 ^ 2) by rw [Real.sqrt_sq (le_of_lt hE2)]]
-    rw [← Real.sqrt_mul (le_of_lt (div_pos hE4 hE2))]
-    congr 1
-    field_simp [ne_of_gt hE2]
+    have hE2_sq : Real.sqrt (E2 ^ 2) = E2 := Real.sqrt_sq (le_of_lt hE2)
+    calc Real.sqrt (E4 / E2) * E2
+        = Real.sqrt (E4 / E2) * Real.sqrt (E2 ^ 2) := by rw [hE2_sq]
+      _ = Real.sqrt ((E4 / E2) * E2 ^ 2) := by rw [← Real.sqrt_mul (le_of_lt (div_pos hE4 hE2))]
+      _ = Real.sqrt (E2 * E4) := by
+            congr 1
+            field_simp [ne_of_gt hE2]
+            ring
   have h2 : (Real.sqrt (E4 / E2))⁻¹ * E4 = Real.sqrt (E2 * E4) := by
     have hsq : Real.sqrt (E4 / E2) * Real.sqrt (E2 * E4) = E4 := by
       rw [← Real.sqrt_mul (le_of_lt (div_pos hE4 hE2))]
-      rw [show (E4 / E2) * (E2 * E4) = E4 ^ 2 by field_simp [ne_of_gt hE2]]
+      rw [show (E4 / E2) * (E2 * E4) = E4 ^ 2 by field_simp [ne_of_gt hE2]; ring]
       exact Real.sqrt_sq (le_of_lt hE4)
     exact (inv_mul_eq_iff_eq_mul₀ hR_ne).mpr hsq.symm
   linarith
@@ -205,7 +210,7 @@ theorem vakulenko_kapitansky_bound (h : FaddeevAnalyticHypotheses) :
       _ ≤ (h.C_S * h.B_L2) * h.B_L65 :=
           mul_le_mul_of_nonneg_right h.sobolev_3d_L6 h.hB_L65_nn
       _ ≤ (h.C_S * h.B_L2) * (h.E2 ^ ((2 : ℝ) / 3) * h.B_L2 ^ ((1 : ℝ) / 3)) :=
-          mul_le_mul_of_nonneg_left h.interp_B_L65 (by positivity [h.hCS_pos, h.hB_L2_nn])
+          mul_le_mul_of_nonneg_left h.interp_B_L65 (mul_nonneg (le_of_lt h.hCS_pos) h.hB_L2_nn)
   have hB_pow : h.B_L2 * h.B_L2 ^ ((1 : ℝ) / 3) = h.E4 ^ ((2 : ℝ) / 3) := by
     have h1 : h.B_L2 * h.B_L2 ^ ((1 : ℝ) / 3) = h.B_L2 ^ ((4 : ℝ) / 3) := by
       have htmp := Real.rpow_add' h.hB_L2_nn (by norm_num : (1 : ℝ) + 1 / 3 ≠ 0)
@@ -240,7 +245,7 @@ theorem vakulenko_kapitansky_bound (h : FaddeevAnalyticHypotheses) :
     have hmul := mul_le_mul_of_nonneg_left hQ_rpow (inv_nonneg.mpr (le_of_lt hCS_pow_pos))
     have hcancel : (h.C_S ^ ((3 : ℝ) / 4))⁻¹ * h.C_S ^ ((3 : ℝ) / 4) = 1 :=
       inv_mul_cancel₀ (ne_of_gt hCS_pow_pos)
-    linarith [mul_assoc (h.C_S ^ ((3 : ℝ) / 4))⁻¹ (h.C_S ^ ((3 : ℝ) / 4)) (Real.sqrt (h.E2 * h.E4))]
+    rwa [← mul_assoc, hcancel, one_mul] at hmul
   have hamgm : 2 * Real.sqrt (h.E2 * h.E4) ≤ h.E2 + h.E4 := by
     simpa [E_kin_scaled, E4_scaled] using
       virial_am_gm_step h.hE2_nn h.hE4_nn (by norm_num : (0 : ℝ) < 1)

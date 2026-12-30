@@ -144,9 +144,15 @@ lemma strictConvexOn_quad_part (μ2 lam : ℝ) (hlam : 0 < lam) :
   refine ⟨convex_univ, ?_⟩
   intro x _ y _ hxy a b ha hb hab
   have hdiff_pos : 0 < (x - y) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hxy)
-  have hb_eq : b = 1 - a := by linarith
-  subst hb_eq
-  nlinarith [mul_pos hlam (mul_pos ha (mul_pos hb hdiff_pos))]
+  simp only [smul_eq_mul]
+  have hident :
+      a * (-μ2 * x + lam / 2 * x ^ 2) + b * (-μ2 * y + lam / 2 * y ^ 2) -
+        (-μ2 * (a * x + b * y) + lam / 2 * (a * x + b * y) ^ 2) =
+      (lam / 2) * a * b * (x - y) ^ 2 := by
+    rw [show b = 1 - a by linarith]
+    ring
+  have hpos : 0 < (lam / 2) * a * b * (x - y) ^ 2 := by positivity
+  linarith
 
 /-- Helper: logarithmic barrier `ρ ↦ -λ_top * log(1 - 2 * α * κ * ρ)`
 (Monograph Eq. (2.5)) is convex on `[0, 1 / (2 * α * κ))`. -/
