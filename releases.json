@@ -71,7 +71,21 @@
           "scheme": "doi"
         }
       ],
-      "version_policy": "version-update-only"
+      "version_policy": "version-update-only",
+      "pending_release": {
+        "version": "2026.12.31",
+        "version_number": 47,
+        "publication_date": "2026-12-31",
+        "pages": 110,
+        "files": [
+          {
+            "name": "Gravity Pull Gravity.pdf",
+            "size": 4318262,
+            "md5": "e8df0f5fd1cd75869f3c2b3c1af7725c",
+            "sha256": "5a1045ebb22cdddb91297b72a13ab863ddc868f3c7da116a90ffc8b64097c456"
+          }
+        ]
+      }
     },
     {
       "id": "paper1",
