@@ -1,0 +1,238 @@
+name: GTH Lean 4 Cloud Audit
+
+# Authoritative source: Geotopological-Hydrodynamics-Monograph-2026-12-21.PDF
+# Byline: T. Abram
+# Zero faking: fails hard if any file is missing, `lake build` fails,
+# `sorryAx` or any custom axiom appears, or `verify_axioms.py` exits non-zero.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Git ref (branch/tag/SHA) to verify"
+        required: false
+        default: "main"
+        type: string
+  push:
+    branches: ["main"]
+    paths:
+      - "GTH.lean"
+      - "GTH/**"
+      - "lakefile.toml"
+      - "lean-toolchain"
+      - "scripts/verify_axioms.py"
+      - "render_report.py"
+      - ".github/workflows/gth-lean-audit.yml"
+  pull_request:
+    paths:
+      - "GTH.lean"
+      - "GTH/**"
+      - "lakefile.toml"
+      - "lean-toolchain"
+      - "scripts/verify_axioms.py"
+      - "render_report.py"
+      - ".github/workflows/gth-lean-audit.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gth-lean-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean-kernel-audit:
+    name: Lean 4 Kernel Audit (Mathlib4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      REPORT_DIR: reports
+      LEAN_DEFAULT_TOOLCHAIN: "leanprover/lean4:v4.14.0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Prepare report directory & verify required suite files
+        id: preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$REPORT_DIR"
+          REQUIRED_FILES=(
+            "GTH/Potential/Convexity.lean"
+            "GTH/Variational/FaddeevBound.lean"
+            "GTH/Algebra/Invariants.lean"
+            "GTH/Topology/Helicity.lean"
+            "GTH/Audit.lean"
+            "GTH.lean"
+            "lakefile.toml"
+            "scripts/verify_axioms.py"
+            "render_report.py"
+          )
+          MISSING=0
+          : > "$REPORT_DIR/preflight.log"
+          for f in "${REQUIRED_FILES[@]}"; do
+            if [[ -f "$f" ]]; then
+              echo "[OK] $f" | tee -a "$REPORT_DIR/preflight.log"
+            else
+              echo "[MISSING] $f" | tee -a "$REPORT_DIR/preflight.log"
+              MISSING=$((MISSING + 1))
+            fi
+          done
+          echo "missing_count=$MISSING" >> "$GITHUB_OUTPUT"
+          if [[ "$MISSING" -gt 0 ]]; then
+            echo "preflight_rc=1" >> "$GITHUB_OUTPUT"
+            echo "ERROR: $MISSING required suite file(s) missing." >&2
+            exit 1
+          fi
+          echo "preflight_rc=0" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve Lean toolchain version
+        id: toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f lean-toolchain ]]; then
+            TC="$(tr -d '[:space:]' < lean-toolchain)"
+          else
+            TC="$LEAN_DEFAULT_TOOLCHAIN"
+            echo "$TC" > lean-toolchain
+          fi
+          echo "version=$TC" >> "$GITHUB_OUTPUT"
+          echo "Using Lean toolchain: $TC"
+
+      - name: Cache elan & Lake/Mathlib packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/packages
+          key: lean4-${{ runner.os }}-${{ steps.toolchain.outputs.version }}-${{ hashFiles('lakefile.toml', 'lake-manifest.json') }}
+          restore-keys: |
+            lean4-${{ runner.os }}-${{ steps.toolchain.outputs.version }}-
+
+      - name: Install elan & Lean 4 toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v elan >/dev/null 2>&1; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+              | sh -s -- -y --default-toolchain "${{ steps.toolchain.outputs.version }}"
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan default "${{ steps.toolchain.outputs.version }}"
+          lean --version | tee "$REPORT_DIR/lean_version.txt"
+          lake --version | tee -a "$REPORT_DIR/lean_version.txt"
+
+      - name: Fetch pre-built Mathlib4 cache
+        id: mathlib_cache
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake update 2>&1 | tee "$REPORT_DIR/cache_get.log"
+          lake exe cache get 2>&1 | tee -a "$REPORT_DIR/cache_get.log"
+
+      - name: Run real Lean 4 build (`lake build`)
+        id: lake_build
+        shell: bash
+        run: |
+          set +e
+          lake build > "$REPORT_DIR/lake_build.log" 2>&1
+          RC=$?
+          set -e
+          cat "$REPORT_DIR/lake_build.log"
+          echo "exit_code=$RC" >> "$GITHUB_OUTPUT"
+          echo "$RC" > "$REPORT_DIR/lake_build.rc"
+          exit "$RC"
+
+      - name: Run kernel axiom audit (`lake env lean GTH/Audit.lean`)
+        id: lean_audit
+        if: ${{ steps.lake_build.outcome == 'success' }}
+        shell: bash
+        run: |
+          set +e
+          lake env lean GTH/Audit.lean > "$REPORT_DIR/audit_axioms.log" 2>&1
+          RC=$?
+          set -e
+          cat "$REPORT_DIR/audit_axioms.log"
+          echo "exit_code=$RC" >> "$GITHUB_OUTPUT"
+          echo "$RC" > "$REPORT_DIR/audit_axioms.rc"
+          exit "$RC"
+
+      - name: Run strict axiom & static verifier (`scripts/verify_axioms.py`)
+        id: verify_axioms
+        if: ${{ steps.preflight.outcome == 'success' }}
+        shell: bash
+        run: |
+          set +e
+          python3 scripts/verify_axioms.py > "$REPORT_DIR/verify_axioms.log" 2>&1
+          RC=$?
+          set -e
+          cat "$REPORT_DIR/verify_axioms.log"
+          echo "exit_code=$RC" >> "$GITHUB_OUTPUT"
+          echo "$RC" > "$REPORT_DIR/verify_axioms.rc"
+          exit "$RC"
+
+      - name: Render HTML, JSON & Step Summary report from real logs
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$REPORT_DIR"
+          python3 render_report.py \
+            --root . \
+            --reports-dir "$REPORT_DIR" \
+            --repo "${{ github.repository }}" \
+            --ref "${{ inputs.ref || github.ref_name }}" \
+            --sha "${{ github.sha }}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --preflight-log "$REPORT_DIR/preflight.log" \
+            --lake-log "$REPORT_DIR/lake_build.log" \
+            --audit-log "$REPORT_DIR/audit_axioms.log" \
+            --verify-log "$REPORT_DIR/verify_axioms.log" \
+            --lake-rc "$(cat "$REPORT_DIR/lake_build.rc" 2>/dev/null || echo 'not_run')" \
+            --audit-rc "$(cat "$REPORT_DIR/audit_axioms.rc" 2>/dev/null || echo 'not_run')" \
+            --verify-rc "$(cat "$REPORT_DIR/verify_axioms.rc" 2>/dev/null || echo 'not_run')"
+
+      - name: Publish mobile-friendly GitHub Step Summary
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$REPORT_DIR/step_summary.md" ]]; then
+            cat "$REPORT_DIR/step_summary.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### GTH Lean 4 Audit — Report Not Generated" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload verified HTML/JSON report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gth-lean-audit-report
+          path: |
+            reports/gth_lean_report.html
+            reports/gth_lean_report.json
+            reports/step_summary.md
+            reports/*.log
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Enforce strict kernel & axiom gate
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          PREFLIGHT_OK="${{ steps.preflight.outcome == 'success' }}"
+          BUILD_OK="${{ steps.lake_build.outcome == 'success' }}"
+          AUDIT_OK="${{ steps.lean_audit.outcome == 'success' }}"
+          VERIFY_OK="${{ steps.verify_axioms.outcome == 'success' }}"
+          if [[ "$PREFLIGHT_OK" != "true" || "$BUILD_OK" != "true" || "$AUDIT_OK" != "true" || "$VERIFY_OK" != "true" ]]; then
+            echo "GATE FAILED: preflight=$PREFLIGHT_OK build=$BUILD_OK audit=$AUDIT_OK verify=$VERIFY_OK" >&2
+            exit 1
+          fi
+          echo "GATE PASSED: Lean 4 kernel + standard axioms only ([propext, Classical.choice, Quot.sound])."
