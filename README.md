@@ -9,7 +9,7 @@
 [![Validate releases](https://github.com/CoderQuan2/gthprogram/actions/workflows/validate-releases.yml/badge.svg)](https://github.com/CoderQuan2/gthprogram/actions/workflows/validate-releases.yml)
 
 **[Programme page](https://coderquan2.github.io/gthprogram/) ·
-[Monograph](https://doi.org/10.5281/zenodo.25501461) ·
+[Monograph](https://doi.org/10.5281/zenodo.25842498) ·
 [Paper 1](https://doi.org/10.5281/zenodo.25212166) ·
 [Paper 2](https://doi.org/10.5281/zenodo.25036327) ·
 [Master Equations](https://doi.org/10.5281/zenodo.25633517)**
@@ -72,7 +72,7 @@ page and the record ever disagree, the build fails.
 <!-- RELEASES:TABLE:START -->
 | Record | Title | Current version | All versions | Published | Version | Pages |
 |---|---|---|---|---|---|---|
-| Monograph | Geotopological Hydrodynamics | [10.5281/zenodo.25501461](https://doi.org/10.5281/zenodo.25501461) | [10.5281/zenodo.18103329](https://doi.org/10.5281/zenodo.18103329) | 2026-12-21 | 46 | 108 |
+| Monograph | Geotopological Hydrodynamics | [10.5281/zenodo.25842498](https://doi.org/10.5281/zenodo.25842498) | [10.5281/zenodo.18103329](https://doi.org/10.5281/zenodo.18103329) | 2026-12-31 | 47 | 110 |
 | Paper 1 | A Ghost-Free Dilogarithm QUMOND and Biharmonic Viscoelastic Effective Field Theory for Galactic Dynamics: SPARC 175, Fast-Bar Retention, and Pre-Registered Euclid/Rubin Lensing Tests | [10.5281/zenodo.25212166](https://doi.org/10.5281/zenodo.25212166) | [10.5281/zenodo.24958873](https://doi.org/10.5281/zenodo.24958873) | 2026-12-14 | 5 | 3 |
 | Paper 2 | Cubic Brazovskii Necessity, Onsager-Feynman Circulation Viscosity, and Self-Auditing Closure in a 5D Bosonic Supersolid Effective Field Theory | [10.5281/zenodo.25036327](https://doi.org/10.5281/zenodo.25036327) | [10.5281/zenodo.24958940](https://doi.org/10.5281/zenodo.24958940) | 2026-12-10 | 3 | 2 |
 | Master Equations | Geotopological Hydrodynamics: Master Equations | [10.5281/zenodo.25633517](https://doi.org/10.5281/zenodo.25633517) | [10.5281/zenodo.25466662](https://doi.org/10.5281/zenodo.25466662) | 2026-12-25 | 3 | 25 |
@@ -141,8 +141,8 @@ Cite the version you used, or the concept DOI for the work as a whole.
   title        = {Geotopological Hydrodynamics},
   year         = {2026},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.25501461},
-  url          = {https://doi.org/10.5281/zenodo.25501461},
+  doi          = {10.5281/zenodo.25842498},
+  url          = {https://doi.org/10.5281/zenodo.25842498},
   note         = {All versions: 10.5281/zenodo.18103329}
 }
 

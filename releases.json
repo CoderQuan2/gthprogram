@@ -30,21 +30,22 @@
       "concept_record_id": 18103329,
       "license": "cc-by-4.0",
       "current": {
-        "doi": "10.5281/zenodo.25501461",
-        "record_id": 25501461,
-        "version": "2026.12.21",
-        "version_number": 46,
-        "publication_date": "2026-12-21",
-        "pages": 108,
+        "doi": "10.5281/zenodo.25842498",
+        "record_id": 25842498,
+        "version": "2026.12.31",
+        "version_number": 47,
+        "publication_date": "2026-12-31",
+        "pages": 110,
         "files": [
           {
-            "name": "Geotopological-Hydrodynamics-Monograph-2026-12-21.pdf",
-            "size": 4309409,
-            "md5": "8010025c341fd36c17aa70321b8195be"
+            "name": "Gravity Pull Gravity.pdf",
+            "size": 4318262,
+            "md5": "e8df0f5fd1cd75869f3c2b3c1af7725c"
           }
         ]
       },
       "previous_dois": [
+        "10.5281/zenodo.25501461",
         "10.5281/zenodo.25466651",
         "10.5281/zenodo.25211337",
         "10.5281/zenodo.25209450"
@@ -71,21 +72,7 @@
           "scheme": "doi"
         }
       ],
-      "version_policy": "version-update-only",
-      "pending_release": {
-        "version": "2026.12.31",
-        "version_number": 47,
-        "publication_date": "2026-12-31",
-        "pages": 110,
-        "files": [
-          {
-            "name": "Gravity Pull Gravity.pdf",
-            "size": 4318262,
-            "md5": "e8df0f5fd1cd75869f3c2b3c1af7725c",
-            "sha256": "5a1045ebb22cdddb91297b72a13ab863ddc868f3c7da116a90ffc8b64097c456"
-          }
-        ]
-      }
+      "version_policy": "version-update-only"
     },
     {
       "id": "paper1",
@@ -304,7 +291,7 @@
     }
   ],
   "verified": {
-    "at": "2026-12-25",
-    "source": "Version 2026.12.25 of the Master Equations was deposited on Zenodo outside this tool and the minted DOI was recorded in the manifest by hand, in the shape the tool itself writes; the live validation below is the check that the manifest and Zenodo agree."
+    "at": "2026-12-31",
+    "source": "Version 2026.12.31 of the Monograph was deposited on Zenodo outside this tool and the minted DOI was recorded in the manifest by hand, in the shape the tool itself writes; the live validation below is the check that the manifest and Zenodo agree."
   }
 }
